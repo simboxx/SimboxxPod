@@ -17,6 +17,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
+    :root {
+      --shell-bg: linear-gradient(160deg, #f4f4f5 0%, #d4d4d8 65%, #a1a1aa 100%);
+      --shell-color: #27272a;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 68%, #cbd5e1 100%);
+      --wheel-color: #3f3f46;
+      --center-bg: linear-gradient(145deg, #e4e4e7, #f4f4f5);
+      --center-color: #27272a;
+    }
+
     * {
       box-sizing: border-box;
       user-select: none;
@@ -95,51 +104,140 @@
 
     /* ==================== TEMAS CARCASA IPOD ==================== */
     .ipod-shell {
-      background: linear-gradient(160deg, #f4f4f5 0%, #d4d4d8 65%, #a1a1aa 100%);
-      box-shadow: inset 2px 2px 8px rgba(255, 255, 255, 0.85), inset -2px -3px 8px rgba(0, 0, 0, 0.25), 0 14px 32px rgba(0, 0, 0, 0.75);
-      color: #27272a;
+      background: var(--shell-bg);
+      box-shadow: inset 2px 2px 8px rgba(255, 255, 255, 0.7), inset -2px -3px 8px rgba(0, 0, 0, 0.28), 0 14px 32px rgba(0, 0, 0, 0.75);
+      color: var(--shell-color);
+      transition: background 0.16s ease, color 0.16s ease;
     }
     .ipod-clickwheel {
-      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 68%, #cbd5e1 100%);
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.9), 0 6px 14px rgba(0, 0, 0, 0.45);
-      color: #3f3f46;
+      background: var(--wheel-bg);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.75), 0 6px 14px rgba(0, 0, 0, 0.45);
+      color: var(--wheel-color);
+      transition: background 0.16s ease, color 0.16s ease;
     }
     .ipod-center-btn {
-      background: linear-gradient(145deg, #e4e4e7, #f4f4f5);
-      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.9), 0 2px 5px rgba(0, 0, 0, 0.35);
-      color: #27272a;
+      background: var(--center-bg);
+      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.75), 0 2px 5px rgba(0, 0, 0, 0.35);
+      color: var(--center-color);
+      transition: background 0.16s ease, color 0.16s ease, transform 0.08s ease;
     }
 
-    .ipod-theme-black .ipod-shell {
-      background: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
-      box-shadow: inset 2px 2px 6px rgba(255, 255, 255, 0.14), inset -2px -3px 8px rgba(0, 0, 0, 0.65), 0 14px 32px rgba(0, 0, 0, 0.85);
-      color: #e4e4e7;
-    }
-    .ipod-theme-black .ipod-clickwheel {
-      background: radial-gradient(circle at 35% 30%, #3f3f46 0%, #27272a 72%, #18181b 100%);
-      box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.65);
-      color: #e4e4e7;
-    }
-    .ipod-theme-black .ipod-center-btn {
-      background: linear-gradient(145deg, #18181b, #27272a);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1), 0 2px 5px rgba(0, 0, 0, 0.6);
-      color: #e4e4e7;
+    .ipod-theme-silver {
+      --shell-bg: linear-gradient(160deg, #f4f4f5 0%, #d4d4d8 65%, #a1a1aa 100%);
+      --shell-color: #27272a;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 68%, #cbd5e1 100%);
+      --wheel-color: #3f3f46;
+      --center-bg: linear-gradient(145deg, #e4e4e7, #f4f4f5);
+      --center-color: #27272a;
     }
 
-    .ipod-theme-u2 .ipod-shell {
-      background: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
-      box-shadow: inset 2px 2px 6px rgba(255, 255, 255, 0.14), inset -2px -3px 8px rgba(0, 0, 0, 0.65), 0 14px 32px rgba(0, 0, 0, 0.85);
-      color: #e4e4e7;
+    .ipod-theme-black {
+      --shell-bg: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
+      --shell-color: #e4e4e7;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #3f3f46 0%, #27272a 72%, #18181b 100%);
+      --wheel-color: #e4e4e7;
+      --center-bg: linear-gradient(145deg, #18181b, #27272a);
+      --center-color: #e4e4e7;
     }
-    .ipod-theme-u2 .ipod-clickwheel {
-      background: radial-gradient(circle at 35% 30%, #ef4444 0%, #dc2626 70%, #991b1b 100%);
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 6px 14px rgba(0, 0, 0, 0.7);
-      color: #ffffff;
+
+    .ipod-theme-u2 {
+      --shell-bg: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
+      --shell-color: #e4e4e7;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #ef4444 0%, #dc2626 70%, #991b1b 100%);
+      --wheel-color: #ffffff;
+      --center-bg: linear-gradient(145deg, #09090b, #27272a);
+      --center-color: #f4f4f5;
     }
-    .ipod-theme-u2 .ipod-center-btn {
-      background: linear-gradient(145deg, #09090b, #27272a);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.75);
-      color: #f4f4f5;
+
+    /* Colores directos para temas y modo Personalizar */
+    .ipod-theme-red {
+      --shell-bg: linear-gradient(160deg, #f87171 0%, #dc2626 65%, #991b1b 100%);
+      --shell-color: #ffffff;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #fef2f2 0%, #fecaca 70%, #fca5a5 100%);
+      --wheel-color: #7f1d1d;
+      --center-bg: linear-gradient(145deg, #b91c1c, #ef4444);
+      --center-color: #ffffff;
+    }
+
+    .ipod-theme-yellow {
+      --shell-bg: linear-gradient(160deg, #fde047 0%, #eab308 65%, #a16207 100%);
+      --shell-color: #18181b;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #fefce8 0%, #fef08a 70%, #fde047 100%);
+      --wheel-color: #713f12;
+      --center-bg: linear-gradient(145deg, #ca8a04, #facc15);
+      --center-color: #18181b;
+    }
+
+    .ipod-theme-blue {
+      --shell-bg: linear-gradient(160deg, #60a5fa 0%, #2563eb 65%, #1e3a8a 100%);
+      --shell-color: #ffffff;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #eff6ff 0%, #dbeafe 70%, #93c5fd 100%);
+      --wheel-color: #1e3a8a;
+      --center-bg: linear-gradient(145deg, #1d4ed8, #3b82f6);
+      --center-color: #ffffff;
+    }
+
+    .ipod-theme-green {
+      --shell-bg: linear-gradient(160deg, #4ade80 0%, #16a34a 65%, #14532d 100%);
+      --shell-color: #ffffff;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #f0fdf4 0%, #dcfce7 70%, #86efac 100%);
+      --wheel-color: #14532d;
+      --center-bg: linear-gradient(145deg, #15803d, #22c55e);
+      --center-color: #ffffff;
+    }
+
+    .ipod-theme-orange {
+      --shell-bg: linear-gradient(160deg, #fb923c 0%, #ea580c 65%, #9a3412 100%);
+      --shell-color: #ffffff;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #fff7ed 0%, #ffedd5 70%, #fdba74 100%);
+      --wheel-color: #7c2d12;
+      --center-bg: linear-gradient(145deg, #c2410c, #f97316);
+      --center-color: #ffffff;
+    }
+
+    .ipod-theme-purple {
+      --shell-bg: linear-gradient(160deg, #c084fc 0%, #9333ea 65%, #581c87 100%);
+      --shell-color: #ffffff;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #faf5ff 0%, #f3e8ff 70%, #d8b4fe 100%);
+      --wheel-color: #4c1d95;
+      --center-bg: linear-gradient(145deg, #7e22ce, #a855f7);
+      --center-color: #ffffff;
+    }
+
+    .ipod-theme-pink {
+      --shell-bg: linear-gradient(160deg, #f472b6 0%, #db2777 65%, #831843 100%);
+      --shell-color: #ffffff;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #fdf2f8 0%, #fce7f3 70%, #f9a8d4 100%);
+      --wheel-color: #831843;
+      --center-bg: linear-gradient(145deg, #be185d, #ec4899);
+      --center-color: #ffffff;
+    }
+
+    .ipod-theme-brown {
+      --shell-bg: linear-gradient(160deg, #a16207 0%, #78350f 65%, #451a03 100%);
+      --shell-color: #fef3c7;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #fef3c7 0%, #fde68a 70%, #d97706 100%);
+      --wheel-color: #451a03;
+      --center-bg: linear-gradient(145deg, #78350f, #92400e);
+      --center-color: #fef3c7;
+    }
+
+    .ipod-theme-white {
+      --shell-bg: linear-gradient(160deg, #ffffff 0%, #f4f4f5 65%, #e4e4e7 100%);
+      --shell-color: #18181b;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #ffffff 0%, #f4f4f5 70%, #d4d4d8 100%);
+      --wheel-color: #27272a;
+      --center-bg: linear-gradient(145deg, #e4e4e7, #ffffff);
+      --center-color: #18181b;
+    }
+
+    .ipod-theme-gray {
+      --shell-bg: linear-gradient(160deg, #9ca3af 0%, #6b7280 65%, #374151 100%);
+      --shell-color: #ffffff;
+      --wheel-bg: radial-gradient(circle at 35% 30%, #f3f4f6 0%, #d1d5db 70%, #9ca3af 100%);
+      --wheel-color: #1f2937;
+      --center-bg: linear-gradient(145deg, #4b5563, #6b7280);
+      --center-color: #ffffff;
     }
 
     .ipod-center-btn:active, .ipod-center-btn.pressed {
@@ -388,32 +486,38 @@
                 </div>
               </div>
 
-              <!-- SUBVISTA TEMAS EN LISTA VERTICAL (NO SACA AL SELECCIONAR) -->
+              <!-- SUBVISTA TEMAS EN LISTA VERTICAL (CON "PERSONALIZAR" AL FINAL) -->
               <div id="ipod-view-themes" class="hidden flex-1 flex flex-col justify-between bg-white min-h-0">
-                <div class="flex-1 flex flex-col overflow-y-auto no-scrollbar py-0.5">
-                  <div data-theme-row="0" onclick="selectThemeRow(0)"
-                    class="ipod-theme-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 classic-ipod-active-row">
-                    <span class="truncate">Plata Clásico</span>
-                    <span id="theme-check-silver" class="text-[9.5px] font-black">✓</span>
+                <div id="ipod-themes-scroll" class="flex-1 flex flex-col overflow-y-auto no-scrollbar py-0.5"></div>
+
+                <div class="px-2 py-1 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between text-[8px] text-zinc-600 shrink-0">
+                  <span>Selecciona tema o entra en Personalizar</span>
+                  <button type="button" onclick="setIpodSubView('settings')" class="px-2 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900 font-extrabold">
+                    ◀ Atrás
+                  </button>
+                </div>
+              </div>
+
+              <!-- SUBVISTA PERSONALIZAR (CARCASA Y RUEDA EN TIEMPO REAL CON |◀◀ Y ▶▶|) -->
+              <div id="ipod-view-customize" class="hidden flex-1 flex flex-col justify-between bg-white min-h-0">
+                <div class="flex-1 flex flex-col py-0.5 overflow-y-auto no-scrollbar">
+                  <div data-custom-row="0" onclick="selectCustomizeRow(0)"
+                    class="ipod-custom-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 classic-ipod-active-row">
+                    <span class="truncate">Carcasa</span>
+                    <span id="custom-shell-color-val" class="text-[9.5px] font-extrabold px-2 py-0.5 rounded bg-black/15">◀ Plata ▶</span>
                   </div>
 
-                  <div data-theme-row="1" onclick="selectThemeRow(1)"
-                    class="ipod-theme-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 text-zinc-900">
-                    <span class="truncate">Negro Oscuro</span>
-                    <span id="theme-check-black" class="text-[9.5px] font-black hidden">✓</span>
-                  </div>
-
-                  <div data-theme-row="2" onclick="selectThemeRow(2)"
-                    class="ipod-theme-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 text-zinc-900">
-                    <span class="truncate">Edición Roja / U2</span>
-                    <span id="theme-check-u2" class="text-[9.5px] font-black hidden">✓</span>
+                  <div data-custom-row="1" onclick="selectCustomizeRow(1)"
+                    class="ipod-custom-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 text-zinc-900">
+                    <span class="truncate">Rueda</span>
+                    <span id="custom-wheel-color-val" class="text-[9.5px] font-extrabold px-2 py-0.5 rounded bg-black/10">◀ Blanco ▶</span>
                   </div>
                 </div>
 
                 <div class="px-2 py-1 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between text-[8px] text-zinc-600 shrink-0">
-                  <span>Prueba cada tema aquí</span>
-                  <button type="button" onclick="setIpodSubView('settings')" class="px-2 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900 font-extrabold">
-                    ◀ Atrás
+                  <span>Perilla: fila • |◀◀ / ▶▶|: color en vivo</span>
+                  <button type="button" onclick="setIpodSubView('themes')" class="px-2 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900 font-extrabold">
+                    ◀ Temas
                   </button>
                 </div>
               </div>
@@ -494,10 +598,10 @@
             <button id="ipod-wheel-menu-btn" type="button" class="ipod-wheel-btn absolute top-2.5 left-1/2 -translate-x-1/2 pixel-font text-[7px] font-extrabold opacity-80 hover:opacity-100 px-2 py-0.5" title="Menú (mantén 5s para borrar canción)">
               MENU
             </button>
-            <button id="ipod-wheel-next-btn" type="button" class="ipod-wheel-btn absolute right-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Siguiente">
+            <button id="ipod-wheel-next-btn" type="button" class="ipod-wheel-btn absolute right-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Siguiente / Color siguiente">
               ▶▶|
             </button>
-            <button id="ipod-wheel-prev-btn" type="button" class="ipod-wheel-btn absolute left-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Reiniciar / Anterior">
+            <button id="ipod-wheel-prev-btn" type="button" class="ipod-wheel-btn absolute left-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Anterior / Color anterior">
               |◀◀
             </button>
             <button id="ipod-wheel-play-btn" type="button" class="ipod-wheel-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 font-black text-[10px] px-2 py-0.5 opacity-80 hover:opacity-100" title="Play/Pausa (2x cambia visualizador • 3s guardar en lista)">
@@ -525,6 +629,38 @@
     const FULL_TURN_RAD = Math.PI * 2; // 360° = 100% de volumen
     const VOLUME_STEPS_PER_TURN = 20; // 20 clics por vuelta completa (5% por clic)
     const VOLUME_STEP_RAD = FULL_TURN_RAD / VOLUME_STEPS_PER_TURN;
+
+    /* ==================== CATÁLOGO DE TEMAS Y COLORES ==================== */
+    const PRESET_THEMES = [
+      { key: "silver", label: "Plata Clásico", short: "Plata" },
+      { key: "black", label: "Negro Oscuro", short: "Negro" },
+      { key: "u2", label: "Edición Roja / U2", short: "Rojo / U2" },
+      { key: "red", label: "Rojo", short: "Rojo" },
+      { key: "yellow", label: "Amarillo", short: "Amarillo" },
+      { key: "blue", label: "Azul", short: "Azul" },
+      { key: "green", label: "Verde", short: "Verde" },
+      { key: "orange", label: "Naranja", short: "Naranja" },
+      { key: "purple", label: "Morado", short: "Morado" },
+      { key: "pink", label: "🩷 Rosa", short: "Rosa" },
+      { key: "brown", label: "🟤 Café", short: "Café" },
+      { key: "white", label: "⚪ Blanco", short: "Blanco" },
+      { key: "gray", label: "🩶 Gris", short: "Gris" }
+    ];
+
+    const CUSTOM_COLOR_PALETTE = [
+      { key: "silver", label: "Plata", shellGrad: "linear-gradient(160deg, #f4f4f5 0%, #d4d4d8 65%, #a1a1aa 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 68%, #cbd5e1 100%)", centerGrad: "linear-gradient(145deg, #e4e4e7, #f4f4f5)", darkText: true },
+      { key: "red", label: "Rojo", shellGrad: "linear-gradient(160deg, #f87171 0%, #dc2626 65%, #991b1b 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #fca5a5 0%, #ef4444 70%, #991b1b 100%)", centerGrad: "linear-gradient(145deg, #b91c1c, #ef4444)", darkText: false },
+      { key: "yellow", label: "Amarillo", shellGrad: "linear-gradient(160deg, #fde047 0%, #eab308 65%, #a16207 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #fef08a 0%, #facc15 70%, #ca8a04 100%)", centerGrad: "linear-gradient(145deg, #ca8a04, #facc15)", darkText: true },
+      { key: "blue", label: "Azul", shellGrad: "linear-gradient(160deg, #60a5fa 0%, #2563eb 65%, #1e3a8a 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #93c5fd 0%, #3b82f6 70%, #1d4ed8 100%)", centerGrad: "linear-gradient(145deg, #1d4ed8, #3b82f6)", darkText: false },
+      { key: "green", label: "Verde", shellGrad: "linear-gradient(160deg, #4ade80 0%, #16a34a 65%, #14532d 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #86efac 0%, #22c55e 70%, #15803d 100%)", centerGrad: "linear-gradient(145deg, #15803d, #22c55e)", darkText: false },
+      { key: "orange", label: "Naranja", shellGrad: "linear-gradient(160deg, #fb923c 0%, #ea580c 65%, #9a3412 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #fdba74 0%, #f97316 70%, #c2410c 100%)", centerGrad: "linear-gradient(145deg, #c2410c, #f97316)", darkText: false },
+      { key: "purple", label: "Morado", shellGrad: "linear-gradient(160deg, #c084fc 0%, #9333ea 65%, #581c87 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #d8b4fe 0%, #a855f7 70%, #7e22ce 100%)", centerGrad: "linear-gradient(145deg, #7e22ce, #a855f7)", darkText: false },
+      { key: "pink", label: "🩷 Rosa", shellGrad: "linear-gradient(160deg, #f472b6 0%, #db2777 65%, #831843 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #f9a8d4 0%, #ec4899 70%, #be185d 100%)", centerGrad: "linear-gradient(145deg, #be185d, #ec4899)", darkText: false },
+      { key: "brown", label: "🟤 Café", shellGrad: "linear-gradient(160deg, #a16207 0%, #78350f 65%, #451a03 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #d97706 0%, #92400e 70%, #451a03 100%)", centerGrad: "linear-gradient(145deg, #78350f, #92400e)", darkText: false },
+      { key: "black", label: "⚫ Negro", shellGrad: "linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #52525b 0%, #27272a 72%, #09090b 100%)", centerGrad: "linear-gradient(145deg, #09090b, #27272a)", darkText: false },
+      { key: "white", label: "⚪ Blanco", shellGrad: "linear-gradient(160deg, #ffffff 0%, #f4f4f5 65%, #e4e4e7 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #ffffff 0%, #f4f4f5 70%, #d4d4d8 100%)", centerGrad: "linear-gradient(145deg, #e4e4e7, #ffffff)", darkText: true },
+      { key: "gray", label: "🩶 Gris", shellGrad: "linear-gradient(160deg, #9ca3af 0%, #6b7280 65%, #374151 100%)", wheelGrad: "radial-gradient(circle at 35% 30%, #d1d5db 0%, #9ca3af 70%, #4b5563 100%)", centerGrad: "linear-gradient(145deg, #4b5563, #6b7280)", darkText: false }
+    ];
 
     /* ==================== PANTALLA COMPLETA AUTOMÁTICA ==================== */
     let autoFullscreenAttempted = false;
@@ -805,12 +941,17 @@
       ipodMenuIndex: 0,
       ipodSettingsIndex: 0,
       ipodThemesIndex: 0,
+      ipodCustomRowIndex: 0,
+      ipodCustomShellIdx: 0,
+      ipodCustomWheelIdx: 10, // Blanco por defecto al entrar en personalizar
       ipodAddIndex: 0,
       ipodCreateIndex: 0,
       ipodManageRowIndex: 0,
       ipodSavePlIndex: 0,
       deleteModalChoiceIndex: 0,
       ipodDeviceTheme: "silver",
+      customShellColorKey: "silver",
+      customWheelColorKey: "white",
       buttonSoundEnabled: true,
       vibratorEnabled: true,
       ipodListIndex: 0,
@@ -821,13 +962,6 @@
       ipodTracks: [],
       ipodCurrentIndex: 0,
       ipodPlaying: false
-    };
-
-    const THEME_KEYS = ["silver", "black", "u2"];
-    const THEME_LABELS = {
-      silver: "Plata",
-      black: "Negro",
-      u2: "Rojo / U2"
     };
 
     /* ==================== VIBRACIÓN TÁCTIL Y SONIDO DE BOTONES ==================== */
@@ -844,6 +978,168 @@
       } catch (_) {}
     }
 
+    function getThemeShortLabel(themeKey) {
+      if (themeKey === "custom") return "Personalizar";
+      const found = PRESET_THEMES.find(t => t.key === themeKey);
+      return found ? found.short : "Plata";
+    }
+
+    function getColorObj(key) {
+      return CUSTOM_COLOR_PALETTE.find(c => c.key === key) || CUSTOM_COLOR_PALETTE[0];
+    }
+
+    function renderThemesList() {
+      const container = document.getElementById("ipod-themes-scroll");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const totalRows = PRESET_THEMES.length + 1; // +1 "Personalizar" al final
+      state.ipodThemesIndex = ((state.ipodThemesIndex % totalRows) + totalRows) % totalRows;
+
+      let activeEl = null;
+
+      PRESET_THEMES.forEach((th, idx) => {
+        const isSel = idx === state.ipodThemesIndex;
+        const isCurrent = state.ipodDeviceTheme === th.key;
+        const row = document.createElement("div");
+        row.setAttribute("data-theme-row", String(idx));
+        row.className = `ipod-theme-row px-2.5 py-1.5 flex items-center justify-between text-[10px] font-bold cursor-pointer border-b border-zinc-200 ${
+          isSel ? "classic-ipod-active-row" : "text-zinc-900 hover:bg-zinc-100"
+        }`;
+        row.innerHTML = `
+          <span class="truncate">${escapeHtml(th.label)}</span>
+          <span class="${isCurrent ? "" : "hidden"} text-[9.5px] font-black">✓</span>
+        `;
+        row.onclick = () => {
+          state.ipodThemesIndex = idx;
+          applyIpodDeviceTheme(th.key);
+        };
+        container.appendChild(row);
+        if (isSel) activeEl = row;
+      });
+
+      const customIdx = PRESET_THEMES.length;
+      const isCustomSel = state.ipodThemesIndex === customIdx;
+      const isCustomActive = state.ipodDeviceTheme === "custom";
+      const customRow = document.createElement("div");
+      customRow.setAttribute("data-theme-row", String(customIdx));
+      customRow.className = `ipod-theme-row px-2.5 py-1.5 flex items-center justify-between text-[10px] font-extrabold cursor-pointer ${
+        isCustomSel ? "classic-ipod-active-row" : "text-blue-700 bg-blue-50/70 hover:bg-blue-100/70"
+      }`;
+      customRow.innerHTML = `
+        <span class="truncate">Personalizar</span>
+        <div class="flex items-center gap-1 shrink-0">
+          ${isCustomActive ? `<span class="text-[9.5px] font-black">✓</span>` : ""}
+          <span class="text-xs font-black">›</span>
+        </div>
+      `;
+      customRow.onclick = () => {
+        state.ipodThemesIndex = customIdx;
+        openCustomizeScreen();
+      };
+      container.appendChild(customRow);
+      if (isCustomSel) activeEl = customRow;
+
+      centerElementInScrollContainer(container, activeEl);
+    }
+
+    function updateCustomizeUI() {
+      const rows = document.querySelectorAll("#ipod-view-customize .ipod-custom-row");
+      rows.forEach((el, idx) => {
+        const isSel = idx === state.ipodCustomRowIndex;
+        el.classList.toggle("classic-ipod-active-row", isSel);
+        el.classList.toggle("text-zinc-900", !isSel);
+      });
+
+      const shellColor = getColorObj(state.customShellColorKey);
+      const wheelColor = getColorObj(state.customWheelColorKey);
+
+      const shellValEl = document.getElementById("custom-shell-color-val");
+      const wheelValEl = document.getElementById("custom-wheel-color-val");
+      if (shellValEl) shellValEl.textContent = `◀ ${shellColor.label} ▶`;
+      if (wheelValEl) wheelValEl.textContent = `◀ ${wheelColor.label} ▶`;
+    }
+
+    function openCustomizeScreen() {
+      const sIdx = CUSTOM_COLOR_PALETTE.findIndex(c => c.key === state.customShellColorKey);
+      const wIdx = CUSTOM_COLOR_PALETTE.findIndex(c => c.key === state.customWheelColorKey);
+      state.ipodCustomShellIdx = sIdx >= 0 ? sIdx : 0;
+      state.ipodCustomWheelIdx = wIdx >= 0 ? wIdx : 10;
+      state.ipodCustomRowIndex = 0;
+      applyCustomLiveTheme();
+      setIpodSubView("customize");
+      playConfirm();
+    }
+
+    function selectCustomizeRow(idx) {
+      state.ipodCustomRowIndex = ((idx % 2) + 2) % 2;
+      updateCustomizeUI();
+      playBlip();
+    }
+
+    function stepCustomizeColor(delta) {
+      if (state.ipodSubView !== "customize") return;
+      const len = CUSTOM_COLOR_PALETTE.length;
+      if (state.ipodCustomRowIndex === 0) {
+        state.ipodCustomShellIdx = ((state.ipodCustomShellIdx + delta) % len + len) % len;
+        state.customShellColorKey = CUSTOM_COLOR_PALETTE[state.ipodCustomShellIdx].key;
+      } else {
+        state.ipodCustomWheelIdx = ((state.ipodCustomWheelIdx + delta) % len + len) % len;
+        state.customWheelColorKey = CUSTOM_COLOR_PALETTE[state.ipodCustomWheelIdx].key;
+      }
+      applyCustomLiveTheme();
+      playWheelTick(true);
+      const activeObj = state.ipodCustomRowIndex === 0
+        ? CUSTOM_COLOR_PALETTE[state.ipodCustomShellIdx]
+        : CUSTOM_COLOR_PALETTE[state.ipodCustomWheelIdx];
+      const partName = state.ipodCustomRowIndex === 0 ? "CARCASA" : "RUEDA";
+      showToast(`${partName}: ${activeObj.label.toUpperCase()}`);
+    }
+
+    function applyCustomLiveTheme() {
+      const shellIpod = document.getElementById("shell-ipod");
+      const shellEl = shellIpod ? shellIpod.querySelector(".ipod-shell") : null;
+      const wheelEl = document.getElementById("ipod-wheel");
+      const centerEl = document.getElementById("ipod-wheel-ok-btn");
+      if (!shellEl || !wheelEl || !centerEl) return;
+
+      const sObj = getColorObj(state.customShellColorKey);
+      const wObj = getColorObj(state.customWheelColorKey);
+
+      state.ipodDeviceTheme = "custom";
+      shellEl.style.background = sObj.shellGrad;
+      shellEl.style.color = sObj.darkText ? "#18181b" : "#ffffff";
+
+      wheelEl.style.background = wObj.wheelGrad;
+      wheelEl.style.color = wObj.darkText ? "#18181b" : "#ffffff";
+
+      centerEl.style.background = wObj.centerGrad;
+      centerEl.style.color = wObj.darkText ? "#18181b" : "#ffffff";
+
+      saveUserSettings();
+      updateSettingsListUI();
+      updateCustomizeUI();
+    }
+
+    function clearInlineCustomStyles() {
+      const shellIpod = document.getElementById("shell-ipod");
+      const shellEl = shellIpod ? shellIpod.querySelector(".ipod-shell") : null;
+      const wheelEl = document.getElementById("ipod-wheel");
+      const centerEl = document.getElementById("ipod-wheel-ok-btn");
+      if (shellEl) {
+        shellEl.style.background = "";
+        shellEl.style.color = "";
+      }
+      if (wheelEl) {
+        wheelEl.style.background = "";
+        wheelEl.style.color = "";
+      }
+      if (centerEl) {
+        centerEl.style.background = "";
+        centerEl.style.color = "";
+      }
+    }
+
     function updateSettingsListUI() {
       const rows = document.querySelectorAll("#ipod-view-settings .ipod-settings-row");
       rows.forEach((el, idx) => {
@@ -853,7 +1149,7 @@
       });
 
       const themeVal = document.getElementById("settings-theme-val");
-      if (themeVal) themeVal.textContent = THEME_LABELS[state.ipodDeviceTheme] || "Plata";
+      if (themeVal) themeVal.textContent = getThemeShortLabel(state.ipodDeviceTheme);
 
       const soundVal = document.getElementById("settings-sound-val");
       if (soundVal) {
@@ -872,20 +1168,6 @@
       }
     }
 
-    function updateThemesListUI() {
-      const rows = document.querySelectorAll("#ipod-view-themes .ipod-theme-row");
-      rows.forEach((el, idx) => {
-        const isSel = idx === state.ipodThemesIndex;
-        el.classList.toggle("classic-ipod-active-row", isSel);
-        el.classList.toggle("text-zinc-900", !isSel);
-      });
-
-      THEME_KEYS.forEach((key) => {
-        const chk = document.getElementById(`theme-check-${key}`);
-        if (chk) chk.classList.toggle("hidden", state.ipodDeviceTheme !== key);
-      });
-    }
-
     function openIpodSettingsModal() {
       state.ipodSettingsIndex = 0;
       setIpodSubView("settings");
@@ -896,8 +1178,8 @@
       state.ipodSettingsIndex = ((idx % 3) + 3) % 3;
       updateSettingsListUI();
       if (state.ipodSettingsIndex === 0) {
-        const currentThemeIdx = THEME_KEYS.indexOf(state.ipodDeviceTheme);
-        state.ipodThemesIndex = currentThemeIdx >= 0 ? currentThemeIdx : 0;
+        const foundIdx = PRESET_THEMES.findIndex(t => t.key === state.ipodDeviceTheme);
+        state.ipodThemesIndex = foundIdx >= 0 ? foundIdx : PRESET_THEMES.length;
         setIpodSubView("themes");
         playConfirm();
       } else if (state.ipodSettingsIndex === 1) {
@@ -905,14 +1187,6 @@
       } else if (state.ipodSettingsIndex === 2) {
         toggleVibratorSetting();
       }
-    }
-
-    function selectThemeRow(idx) {
-      const normalized = ((idx % THEME_KEYS.length) + THEME_KEYS.length) % THEME_KEYS.length;
-      state.ipodThemesIndex = normalized;
-      const chosenKey = THEME_KEYS[normalized];
-      applyIpodDeviceTheme(chosenKey);
-      updateThemesListUI();
     }
 
     function toggleButtonSoundSetting() {
@@ -1183,41 +1457,87 @@
           ipodFxMode: state.ipodFxMode,
           ipodActivePlaylistId: state.ipodActivePlaylistId,
           ipodDeviceTheme: state.ipodDeviceTheme,
+          customShellColorKey: state.customShellColorKey,
+          customWheelColorKey: state.customWheelColorKey,
           buttonSoundEnabled: state.buttonSoundEnabled,
           vibratorEnabled: state.vibratorEnabled
         }));
       } catch (_) {}
     }
 
+    const ALL_THEME_CLASSES = [
+      "ipod-theme-silver", "ipod-theme-black", "ipod-theme-u2",
+      "ipod-theme-red", "ipod-theme-yellow", "ipod-theme-blue", "ipod-theme-green",
+      "ipod-theme-orange", "ipod-theme-purple", "ipod-theme-pink",
+      "ipod-theme-brown", "ipod-theme-white", "ipod-theme-gray"
+    ];
+
+    function applyIpodDeviceThemeClass() {
+      const shellIpod = document.getElementById("shell-ipod");
+      if (!shellIpod) return;
+      shellIpod.classList.remove(...ALL_THEME_CLASSES);
+      if (state.ipodDeviceTheme === "custom") {
+        shellIpod.classList.add("ipod-theme-silver");
+        applyCustomLiveTheme();
+      } else {
+        clearInlineCustomStyles();
+        shellIpod.classList.add(`ipod-theme-${state.ipodDeviceTheme || "silver"}`);
+      }
+    }
+
+    function applyIpodDeviceTheme(themeKey) {
+      if (themeKey === "custom") {
+        openCustomizeScreen();
+        return;
+      }
+      if (!PRESET_THEMES.some(t => t.key === themeKey)) return;
+      state.ipodDeviceTheme = themeKey;
+      applyIpodDeviceThemeClass();
+      saveUserSettings();
+      updateSettingsListUI();
+      renderThemesList();
+      playConfirm();
+      const item = PRESET_THEMES.find(t => t.key === themeKey);
+      showToast(`TEMA: ${(item ? item.short : themeKey).toUpperCase()}`);
+    }
+
     function loadUserSettings() {
       try {
         const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (saved && typeof saved === "object") {
-          if (typeof saved.ipodVolume === "number") {
-            state.ipodVolume = Math.max(0, Math.min(1, saved.ipodVolume));
-          }
-          if (typeof saved.ipodFxMode === "number") {
-            state.ipodFxMode = ((saved.ipodFxMode % 6) + 6) % 6;
-          }
-          if (typeof saved.ipodActivePlaylistId === "string" && saved.ipodActivePlaylistId) {
-            state.ipodActivePlaylistId = saved.ipodActivePlaylistId;
-          }
-          if (["silver", "black", "u2"].includes(saved.ipodDeviceTheme)) {
-            state.ipodDeviceTheme = saved.ipodDeviceTheme;
-          }
-          if (typeof saved.buttonSoundEnabled === "boolean") {
-            state.buttonSoundEnabled = saved.buttonSoundEnabled;
-          }
-          if (typeof saved.vibratorEnabled === "boolean") {
-            state.vibratorEnabled = saved.vibratorEnabled;
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") {
+            if (typeof saved.ipodVolume === "number") {
+              state.ipodVolume = Math.max(0, Math.min(1, saved.ipodVolume));
+            }
+            if (typeof saved.ipodFxMode === "number") {
+              state.ipodFxMode = ((saved.ipodFxMode % 6) + 6) % 6;
+            }
+            if (typeof saved.ipodActivePlaylistId === "string" && saved.ipodActivePlaylistId) {
+              state.ipodActivePlaylistId = saved.ipodActivePlaylistId;
+            }
+            if (typeof saved.customShellColorKey === "string" && CUSTOM_COLOR_PALETTE.some(c => c.key === saved.customShellColorKey)) {
+              state.customShellColorKey = saved.customShellColorKey;
+            }
+            if (typeof saved.customWheelColorKey === "string" && CUSTOM_COLOR_PALETTE.some(c => c.key === saved.customWheelColorKey)) {
+              state.customWheelColorKey = saved.customWheelColorKey;
+            }
+            if (saved.ipodDeviceTheme === "custom" || PRESET_THEMES.some(t => t.key === saved.ipodDeviceTheme)) {
+              state.ipodDeviceTheme = saved.ipodDeviceTheme;
+            }
+            if (typeof saved.buttonSoundEnabled === "boolean") {
+              state.buttonSoundEnabled = saved.buttonSoundEnabled;
+            }
+            if (typeof saved.vibratorEnabled === "boolean") {
+              state.vibratorEnabled = saved.vibratorEnabled;
+            }
           }
         }
       } catch (_) {}
       applyIpodDeviceThemeClass();
       updateSettingsListUI();
-      updateThemesListUI();
+      renderThemesList();
+      updateCustomizeUI();
     }
 
     function loadIpodPlaylists() {
@@ -1374,25 +1694,6 @@
     function isDeleteModalOpen() {
       const m = document.getElementById("delete-track-modal");
       return Boolean(m && !m.classList.contains("hidden"));
-    }
-
-    function applyIpodDeviceThemeClass() {
-      const shellIpod = document.getElementById("shell-ipod");
-      if (!shellIpod) return;
-      shellIpod.classList.remove("ipod-theme-silver", "ipod-theme-black", "ipod-theme-u2");
-      shellIpod.classList.add(`ipod-theme-${state.ipodDeviceTheme || "silver"}`);
-    }
-
-    function applyIpodDeviceTheme(themeKey) {
-      if (!["silver", "black", "u2"].includes(themeKey)) return;
-      state.ipodDeviceTheme = themeKey;
-      applyIpodDeviceThemeClass();
-      saveUserSettings();
-      updateSettingsListUI();
-      updateThemesListUI();
-      playConfirm();
-      const labels = { silver: "PLATA CLÁSICO", black: "NEGRO OSCURO", u2: "EDICIÓN ROJA / U2" };
-      showToast(`TEMA: ${labels[themeKey]}`);
     }
 
     function updateIpodRootMenuUI() {
@@ -1566,6 +1867,7 @@
       document.getElementById("ipod-view-player").classList.toggle("hidden", viewName !== "player");
       document.getElementById("ipod-view-settings").classList.toggle("hidden", viewName !== "settings");
       document.getElementById("ipod-view-themes").classList.toggle("hidden", viewName !== "themes");
+      document.getElementById("ipod-view-customize").classList.toggle("hidden", viewName !== "customize");
 
       const topLeftBtn = document.getElementById("ipod-top-left-btn");
       const topLeftLabel = document.getElementById("ipod-top-left-label");
@@ -1588,7 +1890,11 @@
       } else if (viewName === "themes") {
         topLeftLabel.textContent = "Ajustes";
         headerTitle.textContent = "Temas";
-        updateThemesListUI();
+        renderThemesList();
+      } else if (viewName === "customize") {
+        topLeftLabel.textContent = "Temas";
+        headerTitle.textContent = "Personalizar";
+        updateCustomizeUI();
       } else {
         topLeftLabel.textContent = "Menú";
         headerTitle.textContent = "Añadir Música";
@@ -2263,6 +2569,10 @@
     }
 
     function ipodPrevTrack() {
+      if (state.ipodSubView === "customize") {
+        stepCustomizeColor(-1);
+        return;
+      }
       if (state.ipodTracks.length === 0) return;
       if (state.ipodSubView === "player" && ipodAudioEl.src && ipodAudioEl.currentTime > 3) {
         ipodAudioEl.currentTime = 0;
@@ -2276,6 +2586,10 @@
     }
 
     function ipodNextTrack() {
+      if (state.ipodSubView === "customize") {
+        stepCustomizeColor(1);
+        return;
+      }
       if (state.ipodTracks.length === 0) return;
       playIpodTrackAtIndex(state.ipodCurrentIndex + 1);
       playBlip();
@@ -2296,6 +2610,11 @@
       }
       if (isIpodSaveToPlaylistModalOpen()) {
         closeIpodSaveToPlaylistModal();
+        return;
+      }
+      if (state.ipodSubView === "customize") {
+        setIpodSubView("themes");
+        playBlip();
         return;
       }
       if (state.ipodSubView === "themes") {
@@ -2340,12 +2659,21 @@
         activateIpodSaveToPlaylistChoice();
         return;
       }
+      if (state.ipodSubView === "customize") {
+        selectCustomizeRow(state.ipodCustomRowIndex === 0 ? 1 : 0);
+        return;
+      }
       if (state.ipodSubView === "settings") {
         activateSettingsRow(state.ipodSettingsIndex);
         return;
       }
       if (state.ipodSubView === "themes") {
-        selectThemeRow(state.ipodThemesIndex);
+        if (state.ipodThemesIndex === PRESET_THEMES.length) {
+          openCustomizeScreen();
+        } else {
+          const th = PRESET_THEMES[state.ipodThemesIndex];
+          if (th) applyIpodDeviceTheme(th.key);
+        }
         return;
       }
       if (state.ipodSubView === "menu") {
@@ -2759,7 +3087,7 @@
       if (!wheel) return;
 
       let activePointerId = null;
-      let startedOnButtonId = null; // "menu" | "play" | "next" | "prev" | null
+      let startedOnButtonId = null;
       let didRotateDrag = false;
       let startClientX = 0;
       let startClientY = 0;
@@ -2823,6 +3151,12 @@
           return;
         }
 
+        if (state.ipodSubView === "customize") {
+          state.ipodCustomRowIndex = (state.ipodCustomRowIndex + dir * steps + 20) % 2;
+          updateCustomizeUI();
+          return;
+        }
+
         if (state.ipodSubView === "settings") {
           state.ipodSettingsIndex = (state.ipodSettingsIndex + dir * steps + 30) % 3;
           updateSettingsListUI();
@@ -2830,8 +3164,9 @@
         }
 
         if (state.ipodSubView === "themes") {
-          state.ipodThemesIndex = (state.ipodThemesIndex + dir * steps + 30) % 3;
-          updateThemesListUI();
+          const totalThemesRows = PRESET_THEMES.length + 1;
+          state.ipodThemesIndex = (state.ipodThemesIndex + dir * steps + totalThemesRows * 10) % totalThemesRows;
+          renderThemesList();
           return;
         }
 
@@ -2852,7 +3187,6 @@
       };
 
       wheel.addEventListener("pointerdown", (e) => {
-        // El botón central OK se maneja aparte y no gira la rueda
         if (e.target && e.target.closest("#ipod-wheel-ok-btn")) return;
 
         ensureAudio();
@@ -2913,7 +3247,6 @@
         accumStepAngle += diff;
 
         if (state.ipodSubView === "player" && !isDeleteModalOpen() && !isIpodCreateListModalOpen() && !isIpodManagePlaylistModalOpen() && !isIpodSaveToPlaylistModalOpen()) {
-          // 360° (2*pi) = 100% de volumen desde el punto donde se apoyó el dedo
           const baseVol = typeof wheelStartVolume === "number" ? wheelStartVolume : state.ipodVolume;
           const nextVolume = Math.max(0, Math.min(1, baseVol + (accumFromStart / FULL_TURN_RAD)));
 
@@ -2966,7 +3299,6 @@
         accumFromStart = 0;
         lastVolumeStepIndex = 0;
 
-        // Si hubo giro/arrastre en la rueda (por ejemplo al subir/bajar volumen), NO se dispara el botón inicial
         if (cancelled || dragged || wasMenuLong || wasPlayLong) return;
 
         if (btnId === "menu") {
@@ -2983,7 +3315,6 @@
       wheel.addEventListener("pointerup", (e) => finishWheelGesture(e, false));
       wheel.addEventListener("pointercancel", (e) => finishWheelGesture(e, true));
 
-      // Bloquear clics sintéticos duplicados en botones del borde de la rueda
       [menuBtn, playBtn, nextBtn, prevBtn].forEach((b) => {
         if (!b) return;
         b.addEventListener("click", (ev) => {
@@ -3000,13 +3331,18 @@
 
       if (e.code === "ArrowUp" || e.code === "KeyW") {
         e.preventDefault();
-        if (state.ipodSubView === "settings") {
+        if (state.ipodSubView === "customize") {
+          state.ipodCustomRowIndex = (state.ipodCustomRowIndex - 1 + 2) % 2;
+          updateCustomizeUI();
+          playBlip();
+        } else if (state.ipodSubView === "settings") {
           state.ipodSettingsIndex = (state.ipodSettingsIndex - 1 + 3) % 3;
           updateSettingsListUI();
           playBlip();
         } else if (state.ipodSubView === "themes") {
-          state.ipodThemesIndex = (state.ipodThemesIndex - 1 + 3) % 3;
-          updateThemesListUI();
+          const totalThemesRows = PRESET_THEMES.length + 1;
+          state.ipodThemesIndex = (state.ipodThemesIndex - 1 + totalThemesRows) % totalThemesRows;
+          renderThemesList();
           playBlip();
         } else if (state.ipodSubView === "menu") {
           state.ipodMenuIndex = (state.ipodMenuIndex - 1 + IPOD_ROOT_MENU_META.length) % IPOD_ROOT_MENU_META.length;
@@ -3025,13 +3361,18 @@
         }
       } else if (e.code === "ArrowDown" || e.code === "KeyS") {
         e.preventDefault();
-        if (state.ipodSubView === "settings") {
+        if (state.ipodSubView === "customize") {
+          state.ipodCustomRowIndex = (state.ipodCustomRowIndex + 1) % 2;
+          updateCustomizeUI();
+          playBlip();
+        } else if (state.ipodSubView === "settings") {
           state.ipodSettingsIndex = (state.ipodSettingsIndex + 1) % 3;
           updateSettingsListUI();
           playBlip();
         } else if (state.ipodSubView === "themes") {
-          state.ipodThemesIndex = (state.ipodThemesIndex + 1) % 3;
-          updateThemesListUI();
+          const totalThemesRows = PRESET_THEMES.length + 1;
+          state.ipodThemesIndex = (state.ipodThemesIndex + 1) % totalThemesRows;
+          renderThemesList();
           playBlip();
         } else if (state.ipodSubView === "menu") {
           state.ipodMenuIndex = (state.ipodMenuIndex + 1) % IPOD_ROOT_MENU_META.length;
