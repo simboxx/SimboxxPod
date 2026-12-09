@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SIMBOXX POD | Reproductor de Música Clásico</title>
+
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SIMBOXX POD" />
+  <meta name="theme-color" content="#18181b" />
+  <link id="dynamic-apple-touch-icon" rel="apple-touch-icon" sizes="180x180" />
+  <link id="dynamic-manifest-link" rel="manifest" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    input[type="text"], input[type="search"], input[type="url"] {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      touch-action: auto;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b101b;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overscroll-behavior: none;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    #player-wrapper {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      contain: layout style;
+    }
+
+    #lcd-container {
+      position: relative;
+      background: #ffffff;
+      overflow: hidden;
+      contain: layout style paint;
+      transform: translateZ(0);
+    }
+
+    .lcd-grid::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.08) 50%);
+      background-size: 100% 3px;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .ipod-center-btn, .ipod-wheel-btn, #ipod-wheel {
+      touch-action: none;
+      will-change: transform;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #ipod-playlist-list {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* ==================== TEMAS CARCASA IPOD ==================== */
+    .ipod-shell {
+      background: linear-gradient(160deg, #f4f4f5 0%, #d4d4d8 65%, #a1a1aa 100%);
+      box-shadow: inset 2px 2px 8px rgba(255, 255, 255, 0.85), inset -2px -3px 8px rgba(0, 0, 0, 0.25), 0 14px 32px rgba(0, 0, 0, 0.75);
+      color: #27272a;
+    }
+    .ipod-clickwheel {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e4e4e7 68%, #cbd5e1 100%);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.9), 0 6px 14px rgba(0, 0, 0, 0.45);
+      color: #3f3f46;
+    }
+    .ipod-center-btn {
+      background: linear-gradient(145deg, #e4e4e7, #f4f4f5);
+      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.9), 0 2px 5px rgba(0, 0, 0, 0.35);
+      color: #27272a;
+    }
+
+    .ipod-theme-black .ipod-shell {
+      background: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
+      box-shadow: inset 2px 2px 6px rgba(255, 255, 255, 0.14), inset -2px -3px 8px rgba(0, 0, 0, 0.65), 0 14px 32px rgba(0, 0, 0, 0.85);
+      color: #e4e4e7;
+    }
+    .ipod-theme-black .ipod-clickwheel {
+      background: radial-gradient(circle at 35% 30%, #3f3f46 0%, #27272a 72%, #18181b 100%);
+      box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.65);
+      color: #e4e4e7;
+    }
+    .ipod-theme-black .ipod-center-btn {
+      background: linear-gradient(145deg, #18181b, #27272a);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1), 0 2px 5px rgba(0, 0, 0, 0.6);
+      color: #e4e4e7;
+    }
+
+    .ipod-theme-u2 .ipod-shell {
+      background: linear-gradient(160deg, #3f3f46 0%, #27272a 65%, #18181b 100%);
+      box-shadow: inset 2px 2px 6px rgba(255, 255, 255, 0.14), inset -2px -3px 8px rgba(0, 0, 0, 0.65), 0 14px 32px rgba(0, 0, 0, 0.85);
+      color: #e4e4e7;
+    }
+    .ipod-theme-u2 .ipod-clickwheel {
+      background: radial-gradient(circle at 35% 30%, #ef4444 0%, #dc2626 70%, #991b1b 100%);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 6px 14px rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+    }
+    .ipod-theme-u2 .ipod-center-btn {
+      background: linear-gradient(145deg, #09090b, #27272a);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.75);
+      color: #f4f4f5;
+    }
+
+    .ipod-center-btn:active, .ipod-center-btn.pressed {
+      transform: scale(0.96);
+    }
+
+    .classic-ipod-screen {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+    }
+    .classic-ipod-topbar {
+      background: linear-gradient(180deg, #f3f4f6 0%, #d1d5db 48%, #9ca3af 52%, #cbd5e1 100%);
+      border-bottom: 1px solid #6b7280;
+      color: #111827;
+    }
+    .classic-ipod-active-row {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .classic-ipod-playing-row {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+    }
+    .classic-ipod-right-pane {
+      background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+      box-shadow: inset 4px 0 8px rgba(0, 0, 0, 0.28);
+    }
+    .classic-ipod-modal-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 50%, #cbd5e1 52%, #e2e8f0 100%);
+      color: #111827;
+      border: 1.5px solid #374151;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 1px 0 #ffffff;
+    }
+    .classic-ipod-modal-btn.active {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 52%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px #1d4ed8, 0 2px 6px rgba(37, 99, 235, 0.6);
+    }
+
+    #ipod-vis-stage {
+      touch-action: pan-y;
+    }
+
+    @keyframes eqBarBounce {
+      0%, 100% { transform: scaleY(0.2); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBarBounce 0.55s ease-in-out infinite;
+      will-change: transform;
+    }
+  </style>
+</head>
+<body>
+
+  <input type="file" id="ipod-file-input" accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.webm,*/*" multiple class="hidden" />
+
+  <div id="player-wrapper" class="p-1.5 sm:p-2.5">
+    <div id="shell-ipod" class="w-full h-full ipod-theme-silver">
+      <div class="ipod-shell w-full h-full rounded-[28px] p-3.5 sm:p-4 flex flex-col justify-between relative border-2 border-zinc-500/50">
+        <div class="flex items-center justify-between px-1 pt-0.5 gap-1 shrink-0">
+          <span class="text-[9.5px] font-black tracking-widest uppercase opacity-85 truncate">SIMBOXX POD</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="pwa-install-btn" type="button" onclick="triggerPwaInstallPrompt()"
+              class="hidden text-[8px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow" title="Instalar aplicación">
+              ⬇ INSTALAR
+            </button>
+            <button type="button" onclick="openIpodSettingsModal()" class="text-[8.5px] font-extrabold px-2 py-0.5 rounded-full bg-black/15 hover:bg-black/25 opacity-85" title="Ajustes">
+              ⚙️ AJUSTES
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-zinc-950 rounded-2xl p-2 border-[3px] border-black shadow-inner shrink-0">
+          <div id="lcd-container" class="w-full aspect-[10/9] rounded-md overflow-hidden relative lcd-grid select-none">
+
+            <div id="screen-ipod" class="w-full h-full classic-ipod-screen flex flex-col justify-between relative overflow-hidden">
+              <!-- Barra superior -->
+              <div class="classic-ipod-topbar px-2 py-1 flex items-center justify-between gap-1 shrink-0">
+                <button id="ipod-top-left-btn" type="button" onclick="ipodMenuAction()"
+                  class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-black/10 hover:bg-black/20 text-zinc-900 flex items-center gap-0.5">
+                  <span>◀</span><span id="ipod-top-left-label">Menu</span>
+                </button>
+                <span id="ipod-header-title" class="text-[10px] font-extrabold tracking-tight text-zinc-900 truncate">SimboxxPod</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span id="ipod-battery-pct" class="text-[8.5px] font-extrabold px-1 py-0.2 rounded bg-black/10 text-zinc-900 tabular-nums">--%</span>
+                  <div class="w-5 h-2.5 border border-zinc-800 rounded-[2px] p-[1px] flex items-center relative bg-white/80">
+                    <div id="ipod-battery-fill" class="w-full h-full bg-emerald-600 rounded-[1px] transition-all duration-300"></div>
+                    <div class="w-[2px] h-1 bg-zinc-800 rounded-r-[1px] -mr-[3px]"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUBVISTA 0: MENÚ PRINCIPAL DIVISOR ESTILO IPOD -->
+              <div id="ipod-view-menu" class="flex-1 flex min-h-0 relative">
+                <div class="w-[54%] bg-white flex flex-col py-0.5 border-r border-zinc-300 overflow-y-auto no-scrollbar">
+                  <div data-ipod-menu="0" onclick="selectIpodRootMenu(0)"
+                    class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer classic-ipod-active-row">
+                    <span class="truncate">Visualizador</span>
+                    <span class="text-xs font-black">›</span>
+                  </div>
+                  <div data-ipod-menu="1" onclick="selectIpodRootMenu(1)"
+                    class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer text-zinc-900 hover:bg-zinc-100">
+                    <span class="truncate">Música</span>
+                    <span class="text-xs font-black text-zinc-500">›</span>
+                  </div>
+                  <div data-ipod-menu="2" onclick="selectIpodRootMenu(2)"
+                    class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer text-zinc-900 hover:bg-zinc-100">
+                    <span class="truncate">Añadir Música</span>
+                    <span class="text-xs font-black text-zinc-500">›</span>
+                  </div>
+                  <div data-ipod-menu="3" onclick="selectIpodRootMenu(3)"
+                    class="ipod-root-item px-2 py-1.5 flex items-center justify-between text-[10.5px] font-bold cursor-pointer text-zinc-900 hover:bg-zinc-100">
+                    <span class="truncate">Ajustes</span>
+                    <span class="text-xs font-black text-zinc-500">›</span>
+                  </div>
+                </div>
+
+                <div id="ipod-menu-preview" class="w-[46%] classic-ipod-right-pane flex flex-col items-center justify-center p-2 text-center text-white">
+                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-800 border-2 border-white/70 shadow-md flex items-center justify-center mb-1.5">
+                    <span id="ipod-preview-emoji" class="text-2xl">📊</span>
+                  </div>
+                  <div id="ipod-preview-title" class="text-[10px] font-extrabold leading-tight drop-shadow">Visualizador</div>
+                  <div id="ipod-preview-sub" class="text-[8px] text-white/85 mt-0.5 leading-snug">Portadas y espectro del audio</div>
+                </div>
+              </div>
+
+              <!-- Subvista Añadir Música / Listas -->
+              <div id="ipod-view-add" class="hidden flex-1 flex flex-col items-center justify-center text-center py-2 px-3 bg-white min-h-0">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center border border-blue-300 mb-1.5 shadow">
+                  <span class="text-xl">🎵</span>
+                </div>
+                <div class="text-[11px] font-extrabold text-zinc-900 mb-0.5">Añadir Canciones y Listas</div>
+                <p class="text-[8.5px] text-zinc-600 leading-snug mb-2">
+                  Carga canciones de tu equipo, crea listas o mantén MENU 5s en una canción para borrar.
+                </p>
+                <div class="flex items-center gap-1.5">
+                  <button id="ipod-add-music-btn" type="button" onclick="triggerIpodMusicPicker()" class="classic-ipod-modal-btn active px-2.5 py-1 rounded text-[9px] font-extrabold">
+                    + Añadir Música
+                  </button>
+                  <button id="ipod-add-list-btn" type="button" onclick="openIpodPlaylistCreator()" class="classic-ipod-modal-btn px-2.5 py-1 rounded text-[9px] font-bold">
+                    + Nueva Lista
+                  </button>
+                </div>
+              </div>
+
+              <!-- Subvista Biblioteca + Listas -->
+              <div id="ipod-view-library" class="hidden flex-1 flex flex-col justify-between py-1 px-1.5 bg-white min-h-0">
+                <div class="flex items-center justify-between gap-1 shrink-0 border-b border-zinc-200 pb-1">
+                  <div id="ipod-playlists-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[185px]"></div>
+                  <button type="button" onclick="openIpodPlaylistCreator()" class="px-1.5 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 border border-zinc-400 text-[8px] font-extrabold text-zinc-900 shrink-0">
+                    + Lista
+                  </button>
+                </div>
+
+                <div id="ipod-playlist-list" class="flex-1 flex flex-col gap-0.5 overflow-y-auto no-scrollbar my-1 py-2"></div>
+
+                <div class="flex items-center justify-between gap-1 pt-0.5 border-t border-zinc-200 shrink-0">
+                  <button id="ipod-bottom-playlist-btn" type="button" onclick="handleIpodBottomPlaylistButton()" class="flex-1 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[8.5px] font-extrabold">Crear Playlist</button>
+                  <button type="button" onclick="setIpodSubView('menu')" class="py-1 px-2 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-[8.5px] font-bold">Menú</button>
+                </div>
+              </div>
+
+              <!-- Subvista Reproductor Ahora Sonando / Visualizador -->
+              <div id="ipod-view-player" class="hidden flex-1 flex flex-col justify-between py-1 px-1.5 bg-zinc-950 text-white min-h-0">
+                <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-md p-1 shrink-0">
+                  <div id="ipod-cover-frame" class="w-10 h-10 rounded overflow-hidden bg-gradient-to-br from-blue-500 via-sky-500 to-indigo-700 flex items-center justify-center shrink-0 border border-white/30 relative">
+                    <img id="ipod-cover-img" alt="Portada" class="hidden w-full h-full object-cover" />
+                    <span id="ipod-cover-fallback" class="text-base">🎧</span>
+                  </div>
+
+                  <div class="min-w-0 flex-1">
+                    <div id="ipod-track-title" class="text-[10px] font-extrabold text-white truncate">Pista</div>
+                    <div class="flex items-center justify-between gap-1 mt-0.5">
+                      <span id="ipod-track-status" class="text-[7.5px] font-bold text-sky-300 truncate">REPRODUCIENDO</span>
+                      <div class="flex items-center gap-0.5 shrink-0">
+                        <button type="button" onclick="adjustIpodVolumeByDelta(-0.08)" class="px-1 py-0.2 rounded bg-zinc-800 hover:bg-zinc-700 text-[8px] font-bold text-amber-300" title="Bajar volumen">-</button>
+                        <span id="ipod-vol-badge" class="text-[7.5px] font-bold bg-zinc-800 text-amber-300 px-1 py-0.2 rounded tabular-nums">VOL 85%</span>
+                        <button type="button" onclick="adjustIpodVolumeByDelta(0.08)" class="px-1 py-0.2 rounded bg-zinc-800 hover:bg-zinc-700 text-[8px] font-bold text-amber-300" title="Subir volumen">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="ipod-vis-stage" class="flex-1 my-1 rounded bg-black/80 border border-white/15 px-2 py-1 flex flex-col justify-between min-h-0 relative overflow-hidden">
+                  <div class="flex items-center justify-between text-[7.5px] text-zinc-300 shrink-0 z-10">
+                    <span id="ipod-fx-label" class="text-[7.5px] font-bold text-sky-300 truncate">ESPECTRO 1/5: ONDAS • ◀SWIPE▶</span>
+                    <span id="ipod-time-label" class="font-mono text-[8px] text-zinc-200 shrink-0 tabular-nums">00:00 / 00:00</span>
+                  </div>
+
+                  <canvas id="ipod-wave-canvas" class="w-full flex-1 block min-h-[28px]"></canvas>
+
+                  <div id="ipod-full-cover-stage" class="hidden flex-1 w-full flex flex-col items-center justify-center py-0.5 min-h-0 z-10">
+                    <div id="ipod-big-cover-box" class="w-16 h-16 rounded-lg overflow-hidden bg-gradient-to-br from-blue-500 via-sky-500 to-indigo-700 border-2 border-white/50 flex items-center justify-center shadow-lg">
+                      <img id="ipod-big-cover-img" alt="Portada completa" class="hidden w-full h-full object-cover" />
+                      <span id="ipod-big-cover-fallback" class="text-2xl">💿</span>
+                    </div>
+                    <span class="text-[7.5px] font-bold text-sky-200 mt-1">PORTADA • SWIPE PARA ESPECTRO</span>
+                  </div>
+
+                  <div id="ipod-eq-bars" class="h-2.5 flex items-end justify-between gap-1 px-1 pt-0.5 shrink-0">
+                    <div class="eq-bar flex-1 h-full bg-sky-400 rounded-t" style="animation-delay:0s"></div>
+                    <div class="eq-bar flex-1 h-full bg-blue-300 rounded-t" style="animation-delay:0.12s"></div>
+                    <div class="eq-bar flex-1 h-full bg-indigo-400 rounded-t" style="animation-delay:0.24s"></div>
+                    <div class="eq-bar flex-1 h-full bg-cyan-300 rounded-t" style="animation-delay:0.08s"></div>
+                    <div class="eq-bar flex-1 h-full bg-sky-400 rounded-t" style="animation-delay:0.2s"></div>
+                    <div class="eq-bar flex-1 h-full bg-blue-400 rounded-t" style="animation-delay:0.3s"></div>
+                    <div class="eq-bar flex-1 h-full bg-cyan-400 rounded-t" style="animation-delay:0.16s"></div>
+                    <div class="eq-bar flex-1 h-full bg-indigo-400 rounded-t" style="animation-delay:0.28s"></div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-1 shrink-0">
+                  <button type="button" onclick="ipodPrevTrack()" class="flex-1 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[8.5px] font-bold text-zinc-200">|◀◀</button>
+                  <button type="button" onclick="ipodHandlePlayButtonClick()" class="flex-1 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-[8.5px] font-extrabold text-white">▶ / ❚❚</button>
+                  <button type="button" onclick="ipodNextTrack()" class="flex-1 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[8.5px] font-bold text-zinc-200">▶▶|</button>
+                  <button type="button" onclick="setIpodSubView('menu')" class="py-0.5 px-2 rounded bg-zinc-800 hover:bg-zinc-700 text-[8.5px] font-bold text-sky-300">Menú</button>
+                </div>
+              </div>
+
+              <!-- SUBVISTA AJUSTES EN LISTA VERTICAL CLÁSICA -->
+              <div id="ipod-view-settings" class="hidden flex-1 flex flex-col bg-white min-h-0 overflow-y-auto no-scrollbar py-0.5">
+                <div data-settings-row="0" onclick="activateSettingsRow(0)"
+                  class="ipod-settings-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 classic-ipod-active-row">
+                  <span class="truncate">Temas</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span id="settings-theme-val" class="text-[9px] font-extrabold opacity-90">Plata</span>
+                    <span class="text-xs font-black">›</span>
+                  </div>
+                </div>
+
+                <div data-settings-row="1" onclick="activateSettingsRow(1)"
+                  class="ipod-settings-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 text-zinc-900">
+                  <span class="truncate">Sonido táctil</span>
+                  <span id="settings-sound-val" class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">ON</span>
+                </div>
+
+                <div data-settings-row="2" onclick="activateSettingsRow(2)"
+                  class="ipod-settings-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 text-zinc-900">
+                  <span class="truncate">Vibración táctil</span>
+                  <span id="settings-vibrate-val" class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">ON</span>
+                </div>
+              </div>
+
+              <!-- SUBVISTA TEMAS EN LISTA VERTICAL (NO SACA AL SELECCIONAR) -->
+              <div id="ipod-view-themes" class="hidden flex-1 flex flex-col justify-between bg-white min-h-0">
+                <div class="flex-1 flex flex-col overflow-y-auto no-scrollbar py-0.5">
+                  <div data-theme-row="0" onclick="selectThemeRow(0)"
+                    class="ipod-theme-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 classic-ipod-active-row">
+                    <span class="truncate">Plata Clásico</span>
+                    <span id="theme-check-silver" class="text-[9.5px] font-black">✓</span>
+                  </div>
+
+                  <div data-theme-row="1" onclick="selectThemeRow(1)"
+                    class="ipod-theme-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 text-zinc-900">
+                    <span class="truncate">Negro Oscuro</span>
+                    <span id="theme-check-black" class="text-[9.5px] font-black hidden">✓</span>
+                  </div>
+
+                  <div data-theme-row="2" onclick="selectThemeRow(2)"
+                    class="ipod-theme-row px-2.5 py-2 flex items-center justify-between text-[10.5px] font-bold cursor-pointer border-b border-zinc-200 text-zinc-900">
+                    <span class="truncate">Edición Roja / U2</span>
+                    <span id="theme-check-u2" class="text-[9.5px] font-black hidden">✓</span>
+                  </div>
+                </div>
+
+                <div class="px-2 py-1 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between text-[8px] text-zinc-600 shrink-0">
+                  <span>Prueba cada tema aquí</span>
+                  <button type="button" onclick="setIpodSubView('settings')" class="px-2 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900 font-extrabold">
+                    ◀ Atrás
+                  </button>
+                </div>
+              </div>
+
+              <!-- Modal Crear Lista en iPod -->
+              <div id="ipod-create-list-modal" class="hidden absolute inset-0 bg-black/85 z-40 flex items-center justify-center p-2.5">
+                <div class="w-full max-w-[245px] bg-zinc-100 border-2 border-zinc-700 rounded-lg p-3 text-center text-zinc-900 shadow-xl">
+                  <div class="text-[10.5px] font-extrabold text-zinc-900 mb-2">Nueva Lista</div>
+                  <input id="ipod-new-list-input" type="text" maxlength="20" placeholder="Nombre de lista..."
+                    class="w-full px-2 py-1 rounded bg-white border border-zinc-400 text-[10px] text-zinc-900 mb-2.5 focus:outline-none focus:border-blue-600" />
+                  <div class="flex items-center justify-center gap-2">
+                    <button id="ipod-create-confirm-btn" type="button" onclick="confirmCreateIpodPlaylist()" class="classic-ipod-modal-btn active flex-1 py-1 rounded text-[9px] font-extrabold">Crear</button>
+                    <button id="ipod-create-cancel-btn" type="button" onclick="closeIpodPlaylistCreator()" class="classic-ipod-modal-btn flex-1 py-1 rounded text-[9px] font-bold">Cancelar</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal Gestionar / Seleccionar Playlist -->
+              <div id="ipod-manage-playlist-modal" class="hidden absolute inset-0 bg-black/85 z-40 flex items-center justify-center p-2.5">
+                <div class="w-full max-w-[255px] bg-zinc-100 border-2 border-zinc-700 rounded-lg p-2.5 text-center text-zinc-900 shadow-xl">
+                  <div class="text-[10px] font-extrabold text-zinc-900 mb-1.5">Playlists Creadas</div>
+                  <div id="ipod-manage-pl-list" class="max-h-24 overflow-y-auto flex flex-col gap-1 mb-1.5 text-left"></div>
+                  <div id="ipod-manage-pl-actions" class="hidden flex-col gap-1 mb-2">
+                    <input id="ipod-rename-list-input" type="text" maxlength="20" placeholder="Nuevo nombre..."
+                      class="w-full px-2 py-0.5 rounded bg-white border border-zinc-400 text-[9px] text-zinc-900" />
+                    <div class="flex gap-1">
+                      <button id="ipod-pl-rename-btn" type="button" onclick="saveRenamedIpodPlaylist()" class="classic-ipod-modal-btn flex-1 py-1 rounded text-[8.5px] font-extrabold">Renombrar</button>
+                      <button id="ipod-pl-delete-btn" type="button" onclick="deleteSelectedIpodPlaylist()" class="classic-ipod-modal-btn flex-1 py-1 rounded text-[8.5px] font-bold text-rose-700">Eliminar</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-center gap-1.5">
+                    <button id="ipod-pl-new-btn" type="button" onclick="closeIpodManagePlaylistModal(false); openIpodPlaylistCreator();" class="classic-ipod-modal-btn flex-1 py-1 rounded text-[8.5px] font-extrabold">+ Nueva</button>
+                    <button id="ipod-pl-close-btn" type="button" onclick="closeIpodManagePlaylistModal()" class="classic-ipod-modal-btn flex-1 py-1 rounded text-[8.5px] font-bold">Cerrar</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal Guardar Canción en Playlist (Play 3s) -->
+              <div id="ipod-save-to-pl-modal" class="hidden absolute inset-0 bg-black/85 z-40 flex items-center justify-center p-2.5">
+                <div class="w-full max-w-[250px] bg-zinc-100 border-2 border-zinc-700 rounded-lg p-2.5 text-center text-zinc-900 shadow-xl">
+                  <div class="text-[10px] font-extrabold text-zinc-900 mb-0.5">Guardar en Playlist</div>
+                  <div id="ipod-save-pl-song-name" class="text-[8.5px] font-bold text-blue-700 truncate mb-1.5"></div>
+                  <div id="ipod-save-pl-choices" class="max-h-32 overflow-y-auto flex flex-col gap-1 mb-2"></div>
+                  <button id="ipod-save-pl-cancel-btn" type="button" onclick="closeIpodSaveToPlaylistModal()" class="classic-ipod-modal-btn w-full py-1 rounded text-[8.5px] font-bold">Cancelar</button>
+                </div>
+              </div>
+
+              <!-- Modal de confirmación para eliminar Canción -->
+              <div id="delete-track-modal" class="hidden absolute inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
+                <div class="w-full max-w-[260px] bg-zinc-900 border-2 border-zinc-600 rounded-lg p-3 text-center text-zinc-100">
+                  <div id="delete-modal-title" class="pixel-font text-[8px] text-rose-400 mb-1.5">¿ELIMINAR CANCIÓN?</div>
+                  <p id="delete-track-name" class="text-[11px] font-bold text-white truncate mb-3"></p>
+                  <div class="flex items-center justify-center gap-4">
+                    <button id="btn-confirm-delete" type="button" aria-label="Sí, eliminar"
+                      class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg flex items-center justify-center ring-2 ring-transparent">
+                      ✓
+                    </button>
+                    <button id="btn-cancel-delete" type="button" aria-label="No, cancelar"
+                      class="w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-black text-lg flex items-center justify-center ring-2 ring-transparent">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notificación flotante -->
+              <div id="lcd-toast" class="hidden absolute top-2 left-1/2 -translate-x-1/2 bg-zinc-900/95 text-white pixel-font text-[6.5px] px-2.5 py-1 rounded border border-white/25 z-50 whitespace-nowrap">
+                LISTO
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RUEDA TÁCTIL CLICK WHEEL -->
+        <div class="flex-1 flex flex-col items-center justify-center py-1 min-h-0">
+          <div id="ipod-wheel" class="ipod-clickwheel relative w-44 h-44 sm:w-48 sm:h-48 rounded-full flex items-center justify-center border border-black/25 select-none">
+            <button id="ipod-wheel-menu-btn" type="button" class="ipod-wheel-btn absolute top-2.5 left-1/2 -translate-x-1/2 pixel-font text-[7px] font-extrabold opacity-80 hover:opacity-100 px-2 py-0.5" title="Menú (mantén 5s para borrar canción)">
+              MENU
+            </button>
+            <button id="ipod-wheel-next-btn" type="button" class="ipod-wheel-btn absolute right-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Siguiente">
+              ▶▶|
+            </button>
+            <button id="ipod-wheel-prev-btn" type="button" class="ipod-wheel-btn absolute left-2 top-1/2 -translate-y-1/2 font-black text-xs px-1.5 py-1 opacity-80 hover:opacity-100" title="Reiniciar / Anterior">
+              |◀◀
+            </button>
+            <button id="ipod-wheel-play-btn" type="button" class="ipod-wheel-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 font-black text-[10px] px-2 py-0.5 opacity-80 hover:opacity-100" title="Play/Pausa (2x cambia visualizador • 3s guardar en lista)">
+              ▶/❚❚
+            </button>
+
+            <button id="ipod-wheel-ok-btn" type="button" onclick="ipodSelectAction()" class="ipod-center-btn w-16 h-16 rounded-full border border-black/30 flex items-center justify-center z-10">
+              <span class="pixel-font text-[6.5px]">OK</span>
+            </button>
+          </div>
+          <div class="mt-1.5 flex items-center gap-2 text-[7.5px] font-bold opacity-75">
+            <span id="ipod-wheel-hint">360° = VOL • CLIC+VIB • MENU 5S: BORRAR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS_STORAGE_KEY = "simboxx_pod_settings_v2";
+    const IPOD_PLAYLISTS_KEY = "simboxx_pod_playlists_v1";
+    const DB_NAME = "simboxx_pod_db";
+    const IPOD_STORE = "ipod_tracks";
+
+    const FULL_TURN_RAD = Math.PI * 2; // 360° = 100% de volumen
+    const VOLUME_STEPS_PER_TURN = 20; // 20 clics por vuelta completa (5% por clic)
+    const VOLUME_STEP_RAD = FULL_TURN_RAD / VOLUME_STEPS_PER_TURN;
+
+    /* ==================== PANTALLA COMPLETA AUTOMÁTICA ==================== */
+    let autoFullscreenAttempted = false;
+    function requestAutoFullscreenOnce() {
+      if (autoFullscreenAttempted) return;
+      autoFullscreenAttempted = true;
+      try {
+        if (!document.fullscreenElement && document.documentElement && typeof document.documentElement.requestFullscreen === "function") {
+          document.documentElement.requestFullscreen().then(() => {
+            markCanvasMetricsDirty();
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("pointerdown", requestAutoFullscreenOnce, { once: true, passive: true });
+    window.addEventListener("keydown", requestAutoFullscreenOnce, { once: true, passive: true });
+
+    /* ==================== PWA: ÍCONO, MANIFEST Y SERVICE WORKER ==================== */
+    let deferredInstallPrompt = null;
+
+    function createSimboxxPodIconDataUrl(size = 512) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const s = size / 512;
+
+      ctx.beginPath();
+      ctx.arc(256 * s, 256 * s, 248 * s, 0, Math.PI * 2);
+      ctx.fillStyle = "#19a9cf";
+      ctx.fill();
+
+      const bx = 148 * s;
+      const by = 78 * s;
+      const bw = 216 * s;
+      const bh = 356 * s;
+      const br = 24 * s;
+
+      function roundRectPath(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      ctx.save();
+      roundRectPath(bx, by, bw, bh, br);
+      ctx.fillStyle = "#d4d4d0";
+      ctx.fill();
+      ctx.clip();
+
+      ctx.beginPath();
+      ctx.moveTo(295 * s, 70 * s);
+      ctx.lineTo(375 * s, 70 * s);
+      ctx.lineTo(140 * s, 320 * s);
+      ctx.lineTo(140 * s, 220 * s);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.fill();
+
+      const sx = 166 * s;
+      const sy = 96 * s;
+      const sw = 180 * s;
+      const sh = 136 * s;
+      roundRectPath(sx, sy, sw, sh, 6 * s);
+      ctx.fillStyle = "#3f4144";
+      ctx.fill();
+
+      ctx.save();
+      roundRectPath(sx, sy, sw, sh, 6 * s);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.moveTo(285 * s, 90 * s);
+      ctx.lineTo(355 * s, 90 * s);
+      ctx.lineTo(160 * s, 240 * s);
+      ctx.lineTo(160 * s, 175 * s);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.fill();
+      ctx.restore();
+
+      const wcx = 256 * s;
+      const wcy = 334 * s;
+      const wr = 66 * s;
+      ctx.beginPath();
+      ctx.arc(wcx, wcy, wr, 0, Math.PI * 2);
+      ctx.fillStyle = "#ecece8";
+      ctx.fill();
+
+      ctx.fillStyle = "#8a8d91";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `800 ${Math.round(13 * s)}px Inter, Arial, sans-serif`;
+      ctx.fillText("MENU", wcx, wcy - 44 * s);
+
+      const lx = wcx - 45 * s;
+      ctx.fillRect(lx - 6 * s, wcy - 6 * s, 2.2 * s, 12 * s);
+      ctx.beginPath();
+      ctx.moveTo(lx - 2 * s, wcy);
+      ctx.lineTo(lx + 4 * s, wcy - 5.5 * s);
+      ctx.lineTo(lx + 4 * s, wcy + 5.5 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(lx + 4 * s, wcy);
+      ctx.lineTo(lx + 10 * s, wcy - 5.5 * s);
+      ctx.lineTo(lx + 10 * s, wcy + 5.5 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      const rx = wcx + 45 * s;
+      ctx.beginPath();
+      ctx.moveTo(rx - 10 * s, wcy - 5.5 * s);
+      ctx.lineTo(rx - 4 * s, wcy);
+      ctx.lineTo(rx - 10 * s, wcy + 5.5 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(rx - 4 * s, wcy - 5.5 * s);
+      ctx.lineTo(rx + 2 * s, wcy);
+      ctx.lineTo(rx - 4 * s, wcy + 5.5 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(rx + 3.8 * s, wcy - 6 * s, 2.2 * s, 12 * s);
+
+      const byCenter = wcy + 45 * s;
+      ctx.beginPath();
+      ctx.moveTo(wcx - 11 * s, byCenter - 6 * s);
+      ctx.lineTo(wcx - 3 * s, byCenter);
+      ctx.lineTo(wcx - 11 * s, byCenter + 6 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(wcx + 2 * s, byCenter - 6 * s, 2.8 * s, 12 * s);
+      ctx.fillRect(wcx + 7.5 * s, byCenter - 6 * s, 2.8 * s, 12 * s);
+
+      ctx.beginPath();
+      ctx.arc(wcx, wcy, 22 * s, 0, Math.PI * 2);
+      ctx.fillStyle = "#d4d4d0";
+      ctx.fill();
+
+      ctx.restore();
+      return c.toDataURL("image/png");
+    }
+
+    function setupPwaSupport() {
+      const isSecureContext = window.isSecureContext || location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (!isSecureContext) return;
+
+      try {
+        const icon192 = createSimboxxPodIconDataUrl(192);
+        const icon512 = createSimboxxPodIconDataUrl(512);
+        const appleIcon = document.getElementById("dynamic-apple-touch-icon");
+        if (appleIcon) appleIcon.href = icon192;
+
+        const manifestObj = {
+          name: "SIMBOXX POD",
+          short_name: "SIMBOXX POD",
+          description: "Reproductor de música clásico estilo iPod",
+          start_url: location.href,
+          scope: "./",
+          display: "fullscreen",
+          orientation: "portrait",
+          background_color: "#0b101b",
+          theme_color: "#18181b",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById("dynamic-manifest-link");
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        if ("serviceWorker" in navigator) {
+          const swCode = `
+            const CACHE_NAME = "simboxx-pod-cache-v1";
+            self.addEventListener("install", (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener("activate", (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener("fetch", (event) => {
+              if (event.request.method !== "GET") return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("pwa-install-btn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    async function triggerPwaInstallPrompt() {
+      if (!deferredInstallPrompt) {
+        showToast("USA EL MENÚ DEL NAVEGADOR");
+        return;
+      }
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        const btn = document.getElementById("pwa-install-btn");
+        if (btn) btn.classList.add("hidden");
+        if (choice && choice.outcome === "accepted") {
+          playConfirm();
+          showToast("APP INSTALADA");
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("pwa-install-btn");
+      if (btn) btn.classList.add("hidden");
+      showToast("SIMBOXX POD INSTALADO");
+    });
+
+    /* ==================== BATERÍA REAL DEL TELÉFONO ==================== */
+    function renderBatteryIndicator(levelRatio, charging = false) {
+      const pctTextEl = document.getElementById("ipod-battery-pct");
+      const fillEl = document.getElementById("ipod-battery-fill");
+      if (!pctTextEl || !fillEl) return;
+
+      if (typeof levelRatio !== "number" || Number.isNaN(levelRatio)) {
+        pctTextEl.textContent = "POD";
+        fillEl.style.width = "100%";
+        fillEl.className = "h-full bg-emerald-600 rounded-[1px] transition-all duration-300";
+        return;
+      }
+
+      const pct = Math.max(0, Math.min(100, Math.round(levelRatio * 100)));
+      pctTextEl.textContent = charging ? `⚡${pct}%` : `${pct}%`;
+      fillEl.style.width = `${pct}%`;
+
+      if (pct <= 20 && !charging) {
+        fillEl.className = "h-full bg-rose-600 rounded-[1px] transition-all duration-300";
+      } else if (charging) {
+        fillEl.className = "h-full bg-sky-500 rounded-[1px] transition-all duration-300";
+      } else {
+        fillEl.className = "h-full bg-emerald-600 rounded-[1px] transition-all duration-300";
+      }
+    }
+
+    async function setupRealBatteryMonitor() {
+      renderBatteryIndicator(null, false);
+      try {
+        if (navigator && typeof navigator.getBattery === "function") {
+          const bat = await navigator.getBattery();
+          const syncBat = () => renderBatteryIndicator(bat.level, Boolean(bat.charging));
+          syncBat();
+          bat.addEventListener("levelchange", syncBat);
+          bat.addEventListener("chargingchange", syncBat);
+        }
+      } catch (_) {
+        renderBatteryIndicator(null, false);
+      }
+    }
+
+    const state = {
+      ipodSubView: "menu",
+      ipodMenuIndex: 0,
+      ipodSettingsIndex: 0,
+      ipodThemesIndex: 0,
+      ipodAddIndex: 0,
+      ipodCreateIndex: 0,
+      ipodManageRowIndex: 0,
+      ipodSavePlIndex: 0,
+      deleteModalChoiceIndex: 0,
+      ipodDeviceTheme: "silver",
+      buttonSoundEnabled: true,
+      vibratorEnabled: true,
+      ipodListIndex: 0,
+      ipodVolume: 0.85,
+      ipodFxMode: 0,
+      ipodPlaylists: [{ id: "all", name: "Todas", trackIds: [] }],
+      ipodActivePlaylistId: "all",
+      ipodTracks: [],
+      ipodCurrentIndex: 0,
+      ipodPlaying: false
+    };
+
+    const THEME_KEYS = ["silver", "black", "u2"];
+    const THEME_LABELS = {
+      silver: "Plata",
+      black: "Negro",
+      u2: "Rojo / U2"
+    };
+
+    /* ==================== VIBRACIÓN TÁCTIL Y SONIDO DE BOTONES ==================== */
+    let lastWheelHapticAt = 0;
+    function triggerWheelHaptic(durationMs = 14) {
+      if (!state.vibratorEnabled) return;
+      const now = performance.now();
+      if (now - lastWheelHapticAt < 26) return;
+      lastWheelHapticAt = now;
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate(durationMs);
+        }
+      } catch (_) {}
+    }
+
+    function updateSettingsListUI() {
+      const rows = document.querySelectorAll("#ipod-view-settings .ipod-settings-row");
+      rows.forEach((el, idx) => {
+        const isSel = idx === state.ipodSettingsIndex;
+        el.classList.toggle("classic-ipod-active-row", isSel);
+        el.classList.toggle("text-zinc-900", !isSel);
+      });
+
+      const themeVal = document.getElementById("settings-theme-val");
+      if (themeVal) themeVal.textContent = THEME_LABELS[state.ipodDeviceTheme] || "Plata";
+
+      const soundVal = document.getElementById("settings-sound-val");
+      if (soundVal) {
+        soundVal.textContent = state.buttonSoundEnabled ? "ON" : "OFF";
+        soundVal.className = `text-[9.5px] font-extrabold px-1.5 py-0.5 rounded text-white ${
+          state.buttonSoundEnabled ? "bg-emerald-600" : "bg-zinc-500"
+        }`;
+      }
+
+      const vibVal = document.getElementById("settings-vibrate-val");
+      if (vibVal) {
+        vibVal.textContent = state.vibratorEnabled ? "ON" : "OFF";
+        vibVal.className = `text-[9.5px] font-extrabold px-1.5 py-0.5 rounded text-white ${
+          state.vibratorEnabled ? "bg-emerald-600" : "bg-zinc-500"
+        }`;
+      }
+    }
+
+    function updateThemesListUI() {
+      const rows = document.querySelectorAll("#ipod-view-themes .ipod-theme-row");
+      rows.forEach((el, idx) => {
+        const isSel = idx === state.ipodThemesIndex;
+        el.classList.toggle("classic-ipod-active-row", isSel);
+        el.classList.toggle("text-zinc-900", !isSel);
+      });
+
+      THEME_KEYS.forEach((key) => {
+        const chk = document.getElementById(`theme-check-${key}`);
+        if (chk) chk.classList.toggle("hidden", state.ipodDeviceTheme !== key);
+      });
+    }
+
+    function openIpodSettingsModal() {
+      state.ipodSettingsIndex = 0;
+      setIpodSubView("settings");
+      playBlip();
+    }
+
+    function activateSettingsRow(idx) {
+      state.ipodSettingsIndex = ((idx % 3) + 3) % 3;
+      updateSettingsListUI();
+      if (state.ipodSettingsIndex === 0) {
+        const currentThemeIdx = THEME_KEYS.indexOf(state.ipodDeviceTheme);
+        state.ipodThemesIndex = currentThemeIdx >= 0 ? currentThemeIdx : 0;
+        setIpodSubView("themes");
+        playConfirm();
+      } else if (state.ipodSettingsIndex === 1) {
+        toggleButtonSoundSetting();
+      } else if (state.ipodSettingsIndex === 2) {
+        toggleVibratorSetting();
+      }
+    }
+
+    function selectThemeRow(idx) {
+      const normalized = ((idx % THEME_KEYS.length) + THEME_KEYS.length) % THEME_KEYS.length;
+      state.ipodThemesIndex = normalized;
+      const chosenKey = THEME_KEYS[normalized];
+      applyIpodDeviceTheme(chosenKey);
+      updateThemesListUI();
+    }
+
+    function toggleButtonSoundSetting() {
+      state.buttonSoundEnabled = !state.buttonSoundEnabled;
+      saveUserSettings();
+      updateSettingsListUI();
+      if (state.buttonSoundEnabled) {
+        playTone(880, 0.04, "triangle", 0, 0.08);
+      }
+      triggerWheelHaptic(14);
+      showToast(state.buttonSoundEnabled ? "SONIDO TÁCTIL: ON" : "SONIDO TÁCTIL: OFF");
+    }
+
+    function toggleVibratorSetting() {
+      state.vibratorEnabled = !state.vibratorEnabled;
+      saveUserSettings();
+      updateSettingsListUI();
+      if (state.vibratorEnabled) {
+        try {
+          if (navigator && typeof navigator.vibrate === "function") {
+            navigator.vibrate([18, 25, 18]);
+          }
+        } catch (_) {}
+      } else {
+        try {
+          if (navigator && typeof navigator.vibrate === "function") {
+            navigator.vibrate(0);
+          }
+        } catch (_) {}
+      }
+      playBlip();
+      showToast(state.vibratorEnabled ? "VIBRACIÓN TÁCTIL: ON" : "VIBRACIÓN TÁCTIL: OFF");
+    }
+
+    /* ==================== CACHÉ DE DIMENSIONES DE CANVAS ==================== */
+    const canvasMetrics = {
+      ipod: { w: 220, h: 44, dpr: 1, dirty: true }
+    };
+
+    function markCanvasMetricsDirty() {
+      canvasMetrics.ipod.dirty = true;
+    }
+
+    function updateCachedCanvasSize(canvas, metricObj, minW, minH) {
+      if (!canvas) return metricObj;
+      if (!metricObj.dirty && canvas.width > 0 && canvas.height > 0) return metricObj;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(minW, Math.floor(rect.width || minW));
+      const cssH = Math.max(minH, Math.floor(rect.height || minH));
+      const targetW = Math.floor(cssW * dpr);
+      const targetH = Math.floor(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      metricObj.w = targetW;
+      metricObj.h = targetH;
+      metricObj.dpr = dpr;
+      metricObj.dirty = false;
+      return metricObj;
+    }
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => markCanvasMetricsDirty());
+      ro.observe(document.getElementById("lcd-container"));
+    }
+    window.addEventListener("resize", markCanvasMetricsDirty, { passive: true });
+
+    function centerElementInScrollContainer(container, el) {
+      if (!container || !el) return;
+      requestAnimationFrame(() => {
+        const cRect = container.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const currentScroll = container.scrollTop;
+        const delta = (eRect.top + eRect.height / 2) - (cRect.top + cRect.height / 2);
+        container.scrollTop = Math.max(0, currentScroll + delta);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[s]));
+    }
+
+    /* ==================== LECTURA DE ARCHIVOS DE AUDIO Y CARÁTULAS ID3 ==================== */
+    function guessAudioMimeType(file) {
+      const t = String(file && file.type ? file.type : "").trim().toLowerCase();
+      if (t && t.startsWith("audio/")) return t;
+      const name = String(file && file.name ? file.name : "").toLowerCase();
+      if (name.endsWith(".mp3")) return "audio/mpeg";
+      if (name.endsWith(".m4a") || name.endsWith(".aac")) return "audio/mp4";
+      if (name.endsWith(".ogg") || name.endsWith(".oga")) return "audio/ogg";
+      if (name.endsWith(".wav")) return "audio/wav";
+      if (name.endsWith(".flac")) return "audio/flac";
+      if (name.endsWith(".webm")) return "audio/webm";
+      return "audio/mpeg";
+    }
+
+    function buildPlayableAudioBlob(file, mime) {
+      if (!file) return null;
+      if (typeof file.slice === "function" && (file.size || 0) > 0) {
+        try {
+          return file.slice(0, file.size, mime);
+        } catch (_) {}
+      }
+      return file;
+    }
+
+    async function readAudioHeaderSliceSafe(file, maxBytes = 262144) {
+      if (!file || typeof file.slice !== "function") return null;
+      try {
+        const end = file.size > 0 ? Math.min(file.size, maxBytes) : maxBytes;
+        const headBlob = file.slice(0, end, file.type || "audio/mpeg");
+        if (typeof headBlob.arrayBuffer === "function") {
+          const buf = await headBlob.arrayBuffer();
+          if (buf && buf.byteLength > 0) return buf;
+        }
+        if (typeof Response === "function") {
+          const buf = await new Response(headBlob).arrayBuffer();
+          if (buf && buf.byteLength > 0) return buf;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function extractAudioCoverDataUrl(arrayBuffer) {
+      try {
+        if (!arrayBuffer || arrayBuffer.byteLength < 10) return null;
+        const bytes = new Uint8Array(arrayBuffer);
+        if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+          const major = bytes[3];
+          const size =
+            ((bytes[6] & 0x7f) << 21) |
+            ((bytes[7] & 0x7f) << 14) |
+            ((bytes[8] & 0x7f) << 7) |
+            (bytes[9] & 0x7f);
+          let pos = 10;
+          const end = Math.min(bytes.length, 10 + size);
+
+          if (major === 3 || major === 4) {
+            while (pos + 10 <= end) {
+              const frameId = String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);
+              const frameSize = major === 4
+                ? ((bytes[pos + 4] & 0x7f) << 21) | ((bytes[pos + 5] & 0x7f) << 14) | ((bytes[pos + 6] & 0x7f) << 7) | (bytes[pos + 7] & 0x7f)
+                : ((bytes[pos + 4] << 24) | (bytes[pos + 5] << 16) | (bytes[pos + 6] << 8) | bytes[pos + 7]) >>> 0;
+              const dataStart = pos + 10;
+              const dataEnd = Math.min(end, dataStart + frameSize);
+              if (frameSize <= 0 || dataEnd > end) break;
+
+              if (frameId === "APIC" && dataEnd - dataStart > 4) {
+                let p = dataStart;
+                const textEnc = bytes[p++];
+                let mimeStr = "";
+                while (p < dataEnd && bytes[p] !== 0) {
+                  mimeStr += String.fromCharCode(bytes[p++]);
+                }
+                if (p < dataEnd && bytes[p] === 0) p++;
+                if (p < dataEnd) p++;
+                if (textEnc === 1 || textEnc === 2) {
+                  while (p + 1 < dataEnd && !(bytes[p] === 0 && bytes[p + 1] === 0)) p += 2;
+                  p += 2;
+                } else {
+                  while (p < dataEnd && bytes[p] !== 0) p++;
+                  p += 1;
+                }
+                if (p < dataEnd) {
+                  const imgBytes = bytes.slice(p, dataEnd);
+                  const mimeType = mimeStr.includes("png") ? "image/png" : "image/jpeg";
+                  const blob = new Blob([imgBytes], { type: mimeType });
+                  return URL.createObjectURL(blob);
+                }
+              }
+              pos = dataEnd;
+            }
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function getTrackPlayableBlob(track) {
+      if (!track) return null;
+      if (track.blob instanceof Blob) return track.blob;
+      if (track.buffer) return new Blob([track.buffer], { type: track.mime || "audio/mpeg" });
+      return null;
+    }
+
+    /* ==================== INDEXEDDB & LOCALSTORAGE ==================== */
+    let podDbInstance = null;
+
+    function openPodDb() {
+      return new Promise((resolve, reject) => {
+        if (podDbInstance) return resolve(podDbInstance);
+        if (!window.indexedDB) return reject(new Error("IndexedDB no disponible"));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IPOD_STORE)) {
+            db.createObjectStore(IPOD_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => {
+          podDbInstance = req.result;
+          podDbInstance.onclose = () => { podDbInstance = null; };
+          resolve(podDbInstance);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function putTrackInStore(track) {
+      try {
+        const playable = getTrackPlayableBlob(track);
+        if (!playable && !track.buffer) return Promise.resolve(false);
+        return openPodDb().then((db) => new Promise((resolve) => {
+          const tx = db.transaction(IPOD_STORE, "readwrite");
+          tx.objectStore(IPOD_STORE).put({
+            id: track.id,
+            name: track.name,
+            mime: track.mime || "audio/mpeg",
+            blob: playable || null,
+            buffer: track.buffer || null
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        })).catch(() => false);
+      } catch (_) { return Promise.resolve(false); }
+    }
+
+    function deleteTrackFromStore(id) {
+      try {
+        return openPodDb().then((db) => {
+          const tx = db.transaction(IPOD_STORE, "readwrite");
+          tx.objectStore(IPOD_STORE).delete(id);
+        }).catch(() => {});
+      } catch (_) { return Promise.resolve(); }
+    }
+
+    async function loadTracksFromStore() {
+      try {
+        const db = await openPodDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IPOD_STORE, "readonly");
+          const req = tx.objectStore(IPOD_STORE).getAll();
+          req.onsuccess = async () => {
+            const rows = Array.isArray(req.result) ? req.result : [];
+            const out = [];
+            for (const r of rows) {
+              let coverUrl = null;
+              if (r.buffer) coverUrl = extractAudioCoverDataUrl(r.buffer);
+              else if (r.blob) {
+                const hdr = await readAudioHeaderSliceSafe(r.blob, 262144);
+                if (hdr) coverUrl = extractAudioCoverDataUrl(hdr);
+              }
+              out.push({ ...r, coverUrl });
+            }
+            resolve(out);
+          };
+          req.onerror = () => resolve([]);
+        });
+      } catch (_) { return []; }
+    }
+
+    function saveUserSettings() {
+      try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+          ipodVolume: state.ipodVolume,
+          ipodFxMode: state.ipodFxMode,
+          ipodActivePlaylistId: state.ipodActivePlaylistId,
+          ipodDeviceTheme: state.ipodDeviceTheme,
+          buttonSoundEnabled: state.buttonSoundEnabled,
+          vibratorEnabled: state.vibratorEnabled
+        }));
+      } catch (_) {}
+    }
+
+    function loadUserSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === "object") {
+          if (typeof saved.ipodVolume === "number") {
+            state.ipodVolume = Math.max(0, Math.min(1, saved.ipodVolume));
+          }
+          if (typeof saved.ipodFxMode === "number") {
+            state.ipodFxMode = ((saved.ipodFxMode % 6) + 6) % 6;
+          }
+          if (typeof saved.ipodActivePlaylistId === "string" && saved.ipodActivePlaylistId) {
+            state.ipodActivePlaylistId = saved.ipodActivePlaylistId;
+          }
+          if (["silver", "black", "u2"].includes(saved.ipodDeviceTheme)) {
+            state.ipodDeviceTheme = saved.ipodDeviceTheme;
+          }
+          if (typeof saved.buttonSoundEnabled === "boolean") {
+            state.buttonSoundEnabled = saved.buttonSoundEnabled;
+          }
+          if (typeof saved.vibratorEnabled === "boolean") {
+            state.vibratorEnabled = saved.vibratorEnabled;
+          }
+        }
+      } catch (_) {}
+      applyIpodDeviceThemeClass();
+      updateSettingsListUI();
+      updateThemesListUI();
+    }
+
+    function loadIpodPlaylists() {
+      try {
+        const raw = localStorage.getItem(IPOD_PLAYLISTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const clean = parsed
+            .filter(p => p && p.id && p.name)
+            .map(p => ({
+              id: String(p.id),
+              name: String(p.name).slice(0, 20),
+              trackIds: Array.isArray(p.trackIds) ? p.trackIds.map(String) : []
+            }));
+          if (!clean.some(p => p.id === "all")) {
+            clean.unshift({ id: "all", name: "Todas", trackIds: [] });
+          }
+          state.ipodPlaylists = clean;
+        } else {
+          state.ipodPlaylists = [{ id: "all", name: "Todas", trackIds: [] }];
+        }
+      } catch (_) {
+        state.ipodPlaylists = [{ id: "all", name: "Todas", trackIds: [] }];
+      }
+      if (!state.ipodPlaylists.some(p => p.id === state.ipodActivePlaylistId)) {
+        state.ipodActivePlaylistId = "all";
+      }
+    }
+
+    function saveIpodPlaylists() {
+      try {
+        localStorage.setItem(IPOD_PLAYLISTS_KEY, JSON.stringify(state.ipodPlaylists));
+      } catch (_) {}
+    }
+
+    /* ==================== AUDIO & EFECTOS DE SONIDO CLICK WHEEL ==================== */
+    let audioCtx = null;
+    let masterSfxGain = null;
+    let lastToneAt = 0;
+
+    const ipodAudioEl = new Audio();
+    ipodAudioEl.preload = "auto";
+    let activeIpodUrl = null;
+
+    ipodAudioEl.addEventListener("error", () => {
+      state.ipodPlaying = false;
+      updateIpodPlayerUI();
+      showToast("FORMATO NO COMPATIBLE");
+    });
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+          masterSfxGain = audioCtx.createGain();
+          masterSfxGain.gain.value = 0.85;
+          masterSfxGain.connect(audioCtx.destination);
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = "square", delay = 0, vol = 0.12) {
+      if (!state.buttonSoundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx || !masterSfxGain) return;
+        const perfNow = performance.now();
+        if (delay === 0 && perfNow - lastToneAt < 24) return;
+        if (delay === 0) lastToneAt = perfNow;
+        const now = Math.max(audioCtx.currentTime, audioCtx.currentTime + delay);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(masterSfxGain);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (_) {}
+    }
+
+    function playBlip() { playTone(760, 0.032, "triangle", 0, 0.07); }
+    function playWheelTick(withHaptic = true) {
+      if (withHaptic) triggerWheelHaptic(14);
+      playTone(1240, 0.022, "triangle", 0, 0.068);
+    }
+    function playConfirm() {
+      playTone(587.33, 0.07, "square", 0, 0.1);
+      playTone(880, 0.14, "square", 0.07, 0.1);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("lcd-toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 1500);
+    }
+
+    /* ==================== LÓGICA DEL REPRODUCTOR IPOD ==================== */
+    let ipodVisRaf = null;
+    let lastPlayTapAt = 0;
+    let playSingleTapTimer = null;
+    let menuLongPressTimer = null;
+    let menuLongPressFired = false;
+
+    const ipodWaveCanvas = document.getElementById("ipod-wave-canvas");
+    const ipodWaveCtx = ipodWaveCanvas.getContext("2d", { alpha: true });
+
+    const IPOD_FX_NAMES = [
+      "ESPECTRO 1/5: ONDAS",
+      "ESPECTRO 2/5: ESPEJO",
+      "ESPECTRO 3/5: PULSO",
+      "ESPECTRO 4/5: BARRAS",
+      "ESPECTRO 5/5: HORIZONTE",
+      "PORTADA DEL ÁLBUM"
+    ];
+
+    const IPOD_DEFAULT_COVERS = [
+      "from-blue-500 via-sky-500 to-indigo-700",
+      "from-cyan-500 via-sky-600 to-indigo-800",
+      "from-indigo-500 via-blue-600 to-cyan-700",
+      "from-sky-500 via-indigo-600 to-slate-800"
+    ];
+
+    const IPOD_ROOT_MENU_META = [
+      { label: "Visualizador", emoji: "📊", sub: "Portadas y espectro del audio" },
+      { label: "Música", emoji: "🎶", sub: "Listas y canciones guardadas" },
+      { label: "Añadir Música", emoji: "➕", sub: "Cargar audio y crear listas" },
+      { label: "Ajustes", emoji: "⚙️", sub: "Temas, sonido y vibración" }
+    ];
+
+    function isIpodCreateListModalOpen() {
+      const m = document.getElementById("ipod-create-list-modal");
+      return Boolean(m && !m.classList.contains("hidden"));
+    }
+
+    function isIpodManagePlaylistModalOpen() {
+      const m = document.getElementById("ipod-manage-playlist-modal");
+      return Boolean(m && !m.classList.contains("hidden"));
+    }
+
+    function isIpodSaveToPlaylistModalOpen() {
+      const m = document.getElementById("ipod-save-to-pl-modal");
+      return Boolean(m && !m.classList.contains("hidden"));
+    }
+
+    function isDeleteModalOpen() {
+      const m = document.getElementById("delete-track-modal");
+      return Boolean(m && !m.classList.contains("hidden"));
+    }
+
+    function applyIpodDeviceThemeClass() {
+      const shellIpod = document.getElementById("shell-ipod");
+      if (!shellIpod) return;
+      shellIpod.classList.remove("ipod-theme-silver", "ipod-theme-black", "ipod-theme-u2");
+      shellIpod.classList.add(`ipod-theme-${state.ipodDeviceTheme || "silver"}`);
+    }
+
+    function applyIpodDeviceTheme(themeKey) {
+      if (!["silver", "black", "u2"].includes(themeKey)) return;
+      state.ipodDeviceTheme = themeKey;
+      applyIpodDeviceThemeClass();
+      saveUserSettings();
+      updateSettingsListUI();
+      updateThemesListUI();
+      playConfirm();
+      const labels = { silver: "PLATA CLÁSICO", black: "NEGRO OSCURO", u2: "EDICIÓN ROJA / U2" };
+      showToast(`TEMA: ${labels[themeKey]}`);
+    }
+
+    function updateIpodRootMenuUI() {
+      const items = document.querySelectorAll("#ipod-view-menu .ipod-root-item");
+      items.forEach((el, idx) => {
+        const arrow = el.querySelector("span:last-child");
+        if (idx === state.ipodMenuIndex) {
+          el.classList.add("classic-ipod-active-row");
+          el.classList.remove("text-zinc-900", "hover:bg-zinc-100");
+          if (arrow) {
+            arrow.classList.remove("text-zinc-500");
+            arrow.classList.add("text-white");
+          }
+        } else {
+          el.classList.remove("classic-ipod-active-row");
+          el.classList.add("text-zinc-900", "hover:bg-zinc-100");
+          if (arrow) {
+            arrow.classList.remove("text-white");
+            arrow.classList.add("text-zinc-500");
+          }
+        }
+      });
+
+      const meta = IPOD_ROOT_MENU_META[state.ipodMenuIndex] || IPOD_ROOT_MENU_META[0];
+      const emojiEl = document.getElementById("ipod-preview-emoji");
+      const titleEl = document.getElementById("ipod-preview-title");
+      const subEl = document.getElementById("ipod-preview-sub");
+      if (emojiEl) emojiEl.textContent = meta.emoji;
+      if (titleEl) titleEl.textContent = meta.label;
+      if (subEl) subEl.textContent = meta.sub;
+    }
+
+    function updateIpodAddViewHighlight() {
+      const b0 = document.getElementById("ipod-add-music-btn");
+      const b1 = document.getElementById("ipod-add-list-btn");
+      if (b0) b0.classList.toggle("active", state.ipodAddIndex === 0);
+      if (b1) b1.classList.toggle("active", state.ipodAddIndex === 1);
+    }
+
+    function updateIpodCreateListHighlight() {
+      const b0 = document.getElementById("ipod-create-confirm-btn");
+      const b1 = document.getElementById("ipod-create-cancel-btn");
+      if (b0) b0.classList.toggle("active", state.ipodCreateIndex === 0);
+      if (b1) b1.classList.toggle("active", state.ipodCreateIndex === 1);
+    }
+
+    function selectIpodRootMenu(idx) {
+      state.ipodMenuIndex = ((idx % IPOD_ROOT_MENU_META.length) + IPOD_ROOT_MENU_META.length) % IPOD_ROOT_MENU_META.length;
+      updateIpodRootMenuUI();
+      playConfirm();
+      if (state.ipodMenuIndex === 0) {
+        if (state.ipodTracks.length > 0) {
+          setIpodSubView("player");
+          updateIpodPlayerUI();
+        } else {
+          setIpodSubView("add");
+        }
+      } else if (state.ipodMenuIndex === 1) {
+        if (state.ipodTracks.length > 0) {
+          setIpodSubView("library");
+          renderIpodPlaylist();
+        } else {
+          setIpodSubView("add");
+        }
+      } else if (state.ipodMenuIndex === 2) {
+        setIpodSubView("add");
+      } else if (state.ipodMenuIndex === 3) {
+        state.ipodSettingsIndex = 0;
+        setIpodSubView("settings");
+      }
+    }
+
+    function getVisibleIpodTracks() {
+      if (state.ipodActivePlaylistId === "all") return state.ipodTracks;
+      const pl = state.ipodPlaylists.find(p => p.id === state.ipodActivePlaylistId);
+      if (!pl) return state.ipodTracks;
+      const setIds = new Set(pl.trackIds || []);
+      return state.ipodTracks.filter(t => setIds.has(t.id));
+    }
+
+    function getActiveIpodPlaylistObj() {
+      return state.ipodPlaylists.find(p => p.id === state.ipodActivePlaylistId) || state.ipodPlaylists[0];
+    }
+
+    function openIpodPlaylistCreator() {
+      const modal = document.getElementById("ipod-create-list-modal");
+      const inp = document.getElementById("ipod-new-list-input");
+      if (!modal || !inp) return;
+      inp.value = "";
+      state.ipodCreateIndex = 0;
+      modal.classList.remove("hidden");
+      updateIpodCreateListHighlight();
+      playBlip();
+    }
+
+    function closeIpodPlaylistCreator() {
+      const modal = document.getElementById("ipod-create-list-modal");
+      if (modal) modal.classList.add("hidden");
+      playBlip();
+    }
+
+    function confirmCreateIpodPlaylist() {
+      const inp = document.getElementById("ipod-new-list-input");
+      const rawName = inp ? inp.value.trim() : "";
+      const name = (rawName || `Lista ${state.ipodPlaylists.length}`).slice(0, 20);
+      const id = `pl_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+      const initialIds = state.ipodTracks[state.ipodListIndex] ? [state.ipodTracks[state.ipodListIndex].id] : [];
+      state.ipodPlaylists.push({ id, name, trackIds: initialIds });
+      state.ipodActivePlaylistId = id;
+      state.ipodListIndex = 0;
+      saveIpodPlaylists();
+      saveUserSettings();
+      closeIpodPlaylistCreator();
+      setIpodSubView("library");
+      renderIpodPlaylistsBar();
+      renderIpodPlaylist();
+      playConfirm();
+      showToast(`LISTA "${name.toUpperCase()}" CREADA`);
+    }
+
+    function toggleTrackInCustomPlaylist(trackId, playlistId) {
+      const pl = state.ipodPlaylists.find(p => p.id === playlistId && p.id !== "all");
+      if (!pl || !trackId) return;
+      const idx = pl.trackIds.indexOf(trackId);
+      if (idx >= 0) {
+        pl.trackIds.splice(idx, 1);
+        showToast(`QUITADA DE ${pl.name.toUpperCase()}`);
+      } else {
+        pl.trackIds.push(trackId);
+        showToast(`AÑADIDA A ${pl.name.toUpperCase()}`);
+      }
+      saveIpodPlaylists();
+      renderIpodPlaylistsBar();
+      renderIpodPlaylist();
+      playBlip();
+    }
+
+    function renderIpodPlaylistsBar() {
+      updateIpodBottomPlaylistButton();
+      const bar = document.getElementById("ipod-playlists-bar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      state.ipodPlaylists.forEach(pl => {
+        const active = pl.id === state.ipodActivePlaylistId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `px-1.5 py-0.5 rounded text-[8px] font-bold shrink-0 border ${
+          active
+            ? "bg-blue-600 text-white border-blue-700"
+            : "bg-zinc-100 text-zinc-800 border-zinc-300 hover:bg-zinc-200"
+        }`;
+        const count = pl.id === "all" ? state.ipodTracks.length : pl.trackIds.length;
+        btn.textContent = `${pl.name} (${count})`;
+        btn.onclick = () => {
+          state.ipodActivePlaylistId = pl.id;
+          state.ipodListIndex = 0;
+          saveUserSettings();
+          renderIpodPlaylistsBar();
+          renderIpodPlaylist();
+          playBlip();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function setIpodSubView(viewName) {
+      state.ipodSubView = viewName;
+      document.getElementById("ipod-view-menu").classList.toggle("hidden", viewName !== "menu");
+      document.getElementById("ipod-view-add").classList.toggle("hidden", viewName !== "add");
+      document.getElementById("ipod-view-library").classList.toggle("hidden", viewName !== "library");
+      document.getElementById("ipod-view-player").classList.toggle("hidden", viewName !== "player");
+      document.getElementById("ipod-view-settings").classList.toggle("hidden", viewName !== "settings");
+      document.getElementById("ipod-view-themes").classList.toggle("hidden", viewName !== "themes");
+
+      const topLeftBtn = document.getElementById("ipod-top-left-btn");
+      const topLeftLabel = document.getElementById("ipod-top-left-label");
+      const headerTitle = document.getElementById("ipod-header-title");
+      if (viewName === "menu") {
+        topLeftLabel.textContent = "Música";
+        headerTitle.textContent = "SimboxxPod";
+        updateIpodRootMenuUI();
+      } else if (viewName === "player") {
+        topLeftLabel.textContent = "Menú";
+        headerTitle.textContent = "Visualizador";
+      } else if (viewName === "library") {
+        topLeftLabel.textContent = "Menú";
+        headerTitle.textContent = "Música";
+        renderIpodPlaylistsBar();
+      } else if (viewName === "settings") {
+        topLeftLabel.textContent = "Menú";
+        headerTitle.textContent = "Ajustes";
+        updateSettingsListUI();
+      } else if (viewName === "themes") {
+        topLeftLabel.textContent = "Ajustes";
+        headerTitle.textContent = "Temas";
+        updateThemesListUI();
+      } else {
+        topLeftLabel.textContent = "Menú";
+        headerTitle.textContent = "Añadir Música";
+        state.ipodAddIndex = 0;
+        updateIpodAddViewHighlight();
+      }
+      topLeftBtn.classList.remove("hidden");
+      markCanvasMetricsDirty();
+    }
+
+    function triggerIpodMusicPicker() {
+      ensureAudio();
+      const inp = document.getElementById("ipod-file-input");
+      if (!inp) return;
+      inp.value = "";
+      inp.click();
+    }
+
+    document.getElementById("ipod-file-input").addEventListener("change", async function (e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (!files.length) return;
+
+      let addedCount = 0;
+      let firstAddedIdx = -1;
+      const activePl = state.ipodActivePlaylistId !== "all" ? getActiveIpodPlaylistObj() : null;
+
+      for (const file of files) {
+        try {
+          if (!file) continue;
+          const cleanName = (file.name || `Pista ${state.ipodTracks.length + 1}`).replace(/\.[^/.]+$/, "");
+          const mime = guessAudioMimeType(file);
+          const playableBlob = buildPlayableAudioBlob(file, mime);
+          if (!playableBlob) continue;
+
+          let coverUrl = null;
+          try {
+            const headBuf = await readAudioHeaderSliceSafe(playableBlob, 262144);
+            if (headBuf) coverUrl = extractAudioCoverDataUrl(headBuf);
+          } catch (_) {}
+
+          const tr = {
+            id: `ipod_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: cleanName,
+            mime,
+            blob: playableBlob,
+            buffer: null,
+            coverUrl
+          };
+          if (firstAddedIdx === -1) firstAddedIdx = state.ipodTracks.length;
+          state.ipodTracks.push(tr);
+          if (activePl && !activePl.trackIds.includes(tr.id)) {
+            activePl.trackIds.push(tr.id);
+          }
+          addedCount++;
+          await putTrackInStore(tr);
+        } catch (_) {}
+      }
+
+      if (addedCount > 0) {
+        if (activePl) saveIpodPlaylists();
+        const vis = getVisibleIpodTracks();
+        state.ipodListIndex = Math.max(0, vis.length - 1);
+        state.ipodCurrentIndex = firstAddedIdx >= 0 ? firstAddedIdx : 0;
+        setIpodSubView("library");
+        renderIpodPlaylist();
+        updateIpodPlayerUI();
+        playConfirm();
+        showToast(addedCount === 1 ? "CANCIÓN AÑADIDA" : `AÑADIDAS ${addedCount} CANCIONES`);
+      } else {
+        showToast("NO SE PUDO LEER EL ARCHIVO");
+      }
+    });
+
+    /* ==================== ELIMINAR CANCIÓN / PLAYLIST ==================== */
+    let pendingDeleteIpodTrack = null;
+    let pendingRemoveFromPlaylistObj = null;
+
+    function updateDeleteModalHighlight() {
+      const btnYes = document.getElementById("btn-confirm-delete");
+      const btnNo = document.getElementById("btn-cancel-delete");
+      if (!btnYes || !btnNo) return;
+      const isYes = state.deleteModalChoiceIndex === 0;
+      btnYes.classList.toggle("ring-2", isYes);
+      btnYes.classList.toggle("ring-white", isYes);
+      btnYes.classList.toggle("scale-110", isYes);
+      btnNo.classList.toggle("ring-2", !isYes);
+      btnNo.classList.toggle("ring-white", !isYes);
+      btnNo.classList.toggle("scale-110", !isYes);
+    }
+
+    function activateDeleteModalChoice() {
+      if (state.deleteModalChoiceIndex === 0) {
+        document.getElementById("btn-confirm-delete").click();
+      } else {
+        document.getElementById("btn-cancel-delete").click();
+      }
+    }
+
+    function getTrackForLongPressDelete() {
+      if (state.ipodSubView === "player") {
+        return state.ipodTracks[state.ipodCurrentIndex] || null;
+      }
+      if (state.ipodSubView === "library") {
+        const vis = getVisibleIpodTracks();
+        return vis[state.ipodListIndex] || state.ipodTracks[state.ipodCurrentIndex] || null;
+      }
+      return null;
+    }
+
+    function cancelMenuLongPress() {
+      if (menuLongPressTimer) {
+        clearTimeout(menuLongPressTimer);
+        menuLongPressTimer = null;
+      }
+    }
+
+    function startMenuLongPressIfSong() {
+      cancelMenuLongPress();
+      menuLongPressFired = false;
+      const targetTrack = getTrackForLongPressDelete();
+      if (!targetTrack) return;
+
+      menuLongPressTimer = setTimeout(() => {
+        menuLongPressTimer = null;
+        menuLongPressFired = true;
+        promptDeleteIpodTrack(targetTrack);
+      }, 5000);
+    }
+
+    function promptDeleteIpodTrack(track) {
+      if (!track) return;
+      state.deleteModalChoiceIndex = 0;
+      const activePl = getActiveIpodPlaylistObj();
+      if (state.ipodSubView === "library" && activePl && activePl.id !== "all" && (activePl.trackIds || []).includes(track.id)) {
+        pendingDeleteIpodTrack = track;
+        pendingRemoveFromPlaylistObj = activePl;
+        document.getElementById("delete-modal-title").textContent = `¿QUITAR DE "${activePl.name.toUpperCase()}"?`;
+        document.getElementById("delete-track-name").textContent = track.name;
+        document.getElementById("delete-track-modal").classList.remove("hidden");
+        updateDeleteModalHighlight();
+        playBlip();
+        return;
+      }
+      pendingRemoveFromPlaylistObj = null;
+      pendingDeleteIpodTrack = track;
+      document.getElementById("delete-modal-title").textContent = "¿ELIMINAR CANCIÓN?";
+      document.getElementById("delete-track-name").textContent = track.name;
+      document.getElementById("delete-track-modal").classList.remove("hidden");
+      updateDeleteModalHighlight();
+      playBlip();
+    }
+
+    async function confirmDeletePendingIpodTrack() {
+      if (!pendingDeleteIpodTrack) return false;
+      if (pendingRemoveFromPlaylistObj) {
+        const pl = pendingRemoveFromPlaylistObj;
+        const tid = pendingDeleteIpodTrack.id;
+        pl.trackIds = (pl.trackIds || []).filter(id => id !== tid);
+        saveIpodPlaylists();
+        pendingDeleteIpodTrack = null;
+        pendingRemoveFromPlaylistObj = null;
+        document.getElementById("delete-track-modal").classList.add("hidden");
+        const vis = getVisibleIpodTracks();
+        state.ipodListIndex = Math.min(state.ipodListIndex, Math.max(0, vis.length - 1));
+        renderIpodPlaylistsBar();
+        renderIpodPlaylist();
+        playConfirm();
+        showToast(`QUITADA DE ${pl.name.toUpperCase()}`);
+        return true;
+      }
+      const targetId = pendingDeleteIpodTrack.id;
+      const wasPlayingThis = state.ipodTracks[state.ipodCurrentIndex] && state.ipodTracks[state.ipodCurrentIndex].id === targetId;
+
+      state.ipodTracks = state.ipodTracks.filter(t => t.id !== targetId);
+      state.ipodPlaylists.forEach(pl => {
+        pl.trackIds = (pl.trackIds || []).filter(id => id !== targetId);
+      });
+      saveIpodPlaylists();
+      await deleteTrackFromStore(targetId);
+
+      if (wasPlayingThis) {
+        pauseIpodPlayback(false);
+        ipodAudioEl.removeAttribute("src");
+        ipodAudioEl.load();
+      }
+
+      if (state.ipodCurrentIndex >= state.ipodTracks.length) {
+        state.ipodCurrentIndex = Math.max(0, state.ipodTracks.length - 1);
+      }
+
+      pendingDeleteIpodTrack = null;
+      document.getElementById("delete-track-modal").classList.add("hidden");
+
+      if (state.ipodTracks.length === 0) {
+        setIpodSubView("add");
+      } else {
+        const vis = getVisibleIpodTracks();
+        state.ipodListIndex = Math.min(state.ipodListIndex, Math.max(0, vis.length - 1));
+        setIpodSubView("library");
+        renderIpodPlaylist();
+      }
+      updateIpodPlayerUI();
+      playConfirm();
+      showToast("CANCIÓN ELIMINADA");
+      return true;
+    }
+
+    function cancelDeletePendingIpodTrack() {
+      pendingDeleteIpodTrack = null;
+      pendingRemoveFromPlaylistObj = null;
+      document.getElementById("delete-track-modal").classList.add("hidden");
+      if (state.ipodSubView === "library") {
+        renderIpodPlaylist();
+      }
+      playBlip();
+    }
+
+    document.getElementById("btn-confirm-delete").addEventListener("click", confirmDeletePendingIpodTrack);
+    document.getElementById("btn-cancel-delete").addEventListener("click", cancelDeletePendingIpodTrack);
+
+    /* ==================== VOLUMEN Y REPRODUCCIÓN ==================== */
+    function setIpodVolume(newVol) {
+      const clamped = Math.max(0, Math.min(1, Number(newVol)));
+      state.ipodVolume = Number(clamped.toFixed(3));
+      try { ipodAudioEl.volume = state.ipodVolume; } catch (_) {}
+      saveUserSettings();
+      const volBadge = document.getElementById("ipod-vol-badge");
+      if (volBadge) volBadge.textContent = `VOL ${Math.round(state.ipodVolume * 100)}%`;
+    }
+
+    function adjustIpodVolumeByDelta(delta) {
+      const next = Math.max(0, Math.min(1, state.ipodVolume + delta));
+      if (Math.abs(next - state.ipodVolume) < 0.001) return;
+      setIpodVolume(next);
+      showToast(`VOLUMEN ${Math.round(state.ipodVolume * 100)}%`);
+    }
+
+    function resolveTrackAudioSource(tr) {
+      if (!tr) return null;
+      const playable = getTrackPlayableBlob(tr);
+      if (playable) {
+        if (activeIpodUrl) {
+          try { URL.revokeObjectURL(activeIpodUrl); } catch (_) {}
+          activeIpodUrl = null;
+        }
+        activeIpodUrl = URL.createObjectURL(playable);
+        return activeIpodUrl;
+      }
+      return null;
+    }
+
+    function openActiveTrackInPlayerWithoutReset() {
+      const tr = state.ipodTracks[state.ipodCurrentIndex];
+      if (!tr) return;
+      setIpodSubView("player");
+      if (!ipodAudioEl.src || ipodAudioEl.getAttribute("data-track-id") !== tr.id) {
+        const srcUrl = resolveTrackAudioSource(tr);
+        if (srcUrl) {
+          ipodAudioEl.setAttribute("data-track-id", tr.id);
+          ipodAudioEl.src = srcUrl;
+          ipodAudioEl.volume = state.ipodVolume;
+          ipodAudioEl.play().then(() => {
+            state.ipodPlaying = true;
+            updateIpodPlayerUI();
+          }).catch(() => {});
+        }
+      } else if (ipodAudioEl.paused && state.ipodPlaying) {
+        ipodAudioEl.play().catch(() => {});
+      }
+      updateIpodPlayerUI();
+      playBlip();
+    }
+
+    function playIpodTrackAtIndex(idx) {
+      if (state.ipodTracks.length === 0) return;
+      ensureAudio();
+      const normalizedIdx = ((idx % state.ipodTracks.length) + state.ipodTracks.length) % state.ipodTracks.length;
+      const tr = state.ipodTracks[normalizedIdx];
+      const srcUrl = resolveTrackAudioSource(tr);
+      if (!tr || !srcUrl) return;
+
+      const isSameAlreadyPlaying =
+        normalizedIdx === state.ipodCurrentIndex &&
+        Boolean(ipodAudioEl.src) &&
+        ipodAudioEl.getAttribute("data-track-id") === tr.id &&
+        !ipodAudioEl.paused &&
+        state.ipodPlaying;
+
+      state.ipodCurrentIndex = normalizedIdx;
+      state.ipodListIndex = normalizedIdx;
+
+      if (isSameAlreadyPlaying) {
+        openActiveTrackInPlayerWithoutReset();
+        return;
+      }
+
+      setIpodSubView("player");
+      ipodAudioEl.setAttribute("data-track-id", tr.id);
+      ipodAudioEl.src = srcUrl;
+      ipodAudioEl.currentTime = 0;
+      ipodAudioEl.volume = state.ipodVolume;
+      state.ipodPlaying = true;
+      updateIpodPlayerUI();
+      ipodAudioEl.play().then(() => {
+        state.ipodPlaying = true;
+        updateIpodPlayerUI();
+      }).catch(() => {
+        state.ipodPlaying = false;
+        updateIpodPlayerUI();
+        showToast("TOCA PLAY PARA INICIAR");
+      });
+    }
+
+    function pauseIpodPlayback(updateUi = true) {
+      try { ipodAudioEl.pause(); } catch (_) {}
+      state.ipodPlaying = false;
+      if (updateUi) updateIpodPlayerUI();
+    }
+
+    function toggleIpodPlayPause() {
+      if (state.ipodTracks.length === 0) {
+        setIpodSubView("add");
+        return;
+      }
+      if (!ipodAudioEl.src) {
+        playIpodTrackAtIndex(state.ipodCurrentIndex);
+        return;
+      }
+      if (ipodAudioEl.paused) {
+        ensureAudio();
+        ipodAudioEl.volume = state.ipodVolume;
+        state.ipodPlaying = true;
+        updateIpodPlayerUI();
+        ipodAudioEl.play().catch(() => {});
+      } else {
+        pauseIpodPlayback(true);
+      }
+      playBlip();
+    }
+
+    function cycleIpodVisualMode(step = 1) {
+      state.ipodFxMode = ((state.ipodFxMode + step) % IPOD_FX_NAMES.length + IPOD_FX_NAMES.length) % IPOD_FX_NAMES.length;
+      saveUserSettings();
+      updateIpodCoverUI();
+      updateIpodPlayerUI();
+      markCanvasMetricsDirty();
+      playConfirm();
+      showToast(IPOD_FX_NAMES[state.ipodFxMode]);
+    }
+
+    function cycleIpodCoverAndEffect() {
+      cycleIpodVisualMode(1);
+    }
+
+    let playLongPressTimer = null;
+    let playLongPressFired = false;
+    let managingPlaylistId = null;
+    let pendingTrackForPlaylistSave = null;
+
+    function getCustomPlaylists() {
+      return (state.ipodPlaylists || []).filter(p => p.id !== "all");
+    }
+
+    function updateIpodBottomPlaylistButton() {
+      const btn = document.getElementById("ipod-bottom-playlist-btn");
+      if (!btn) return;
+      btn.textContent = getCustomPlaylists().length > 0 ? "Playlists / Crear" : "Crear Playlist";
+    }
+
+    function handleIpodBottomPlaylistButton() {
+      if (getCustomPlaylists().length === 0) {
+        openIpodPlaylistCreator();
+      } else {
+        openIpodManagePlaylistModal();
+      }
+    }
+
+    function getManagePlaylistNavItems() {
+      const customs = getCustomPlaylists();
+      const items = [];
+      customs.forEach((pl) => {
+        items.push({ type: "playlist", pl });
+      });
+      if (customs.length > 0) {
+        items.push({ type: "rename" });
+        items.push({ type: "delete" });
+      }
+      items.push({ type: "new" });
+      items.push({ type: "close" });
+      return items;
+    }
+
+    function updateIpodManagePlaylistHighlight() {
+      const navItems = getManagePlaylistNavItems();
+      if (navItems.length === 0) return;
+      state.ipodManageRowIndex = ((state.ipodManageRowIndex % navItems.length) + navItems.length) % navItems.length;
+      const cur = navItems[state.ipodManageRowIndex];
+
+      const listEl = document.getElementById("ipod-manage-pl-list");
+      if (listEl) {
+        const rows = listEl.querySelectorAll("[data-pl-row-idx]");
+        rows.forEach((r, idx) => {
+          const isFocus = cur && cur.type === "playlist" && idx === state.ipodManageRowIndex;
+          r.classList.toggle("ring-2", isFocus);
+          r.classList.toggle("ring-amber-300", isFocus);
+        });
+      }
+
+      const renBtn = document.getElementById("ipod-pl-rename-btn");
+      const delBtn = document.getElementById("ipod-pl-delete-btn");
+      const newBtn = document.getElementById("ipod-pl-new-btn");
+      const closeBtn = document.getElementById("ipod-pl-close-btn");
+
+      if (renBtn) renBtn.classList.toggle("active", Boolean(cur && cur.type === "rename"));
+      if (delBtn) delBtn.classList.toggle("active", Boolean(cur && cur.type === "delete"));
+      if (newBtn) newBtn.classList.toggle("active", Boolean(cur && cur.type === "new"));
+      if (closeBtn) closeBtn.classList.toggle("active", Boolean(cur && cur.type === "close"));
+    }
+
+    function activateIpodManagePlaylistChoice() {
+      const navItems = getManagePlaylistNavItems();
+      const cur = navItems[state.ipodManageRowIndex];
+      if (!cur) return;
+      if (cur.type === "playlist" && cur.pl) {
+        managingPlaylistId = cur.pl.id;
+        state.ipodActivePlaylistId = cur.pl.id;
+        state.ipodListIndex = 0;
+        saveUserSettings();
+        closeIpodManagePlaylistModal(false);
+        renderIpodPlaylistsBar();
+        renderIpodPlaylist();
+        playConfirm();
+        showToast(`LISTA: ${cur.pl.name.toUpperCase()}`);
+      } else if (cur.type === "rename") {
+        saveRenamedIpodPlaylist();
+      } else if (cur.type === "delete") {
+        deleteSelectedIpodPlaylist();
+      } else if (cur.type === "new") {
+        closeIpodManagePlaylistModal(false);
+        openIpodPlaylistCreator();
+      } else if (cur.type === "close") {
+        closeIpodManagePlaylistModal();
+      }
+    }
+
+    function openIpodManagePlaylistModal() {
+      const customs = getCustomPlaylists();
+      if (customs.length === 0) {
+        openIpodPlaylistCreator();
+        return;
+      }
+      if (!customs.some(p => p.id === managingPlaylistId)) {
+        managingPlaylistId = customs[0].id;
+      }
+      const modal = document.getElementById("ipod-manage-playlist-modal");
+      const listEl = document.getElementById("ipod-manage-pl-list");
+      const actionsEl = document.getElementById("ipod-manage-pl-actions");
+      const renameInp = document.getElementById("ipod-rename-list-input");
+      if (!modal || !listEl) return;
+      listEl.innerHTML = "";
+      customs.forEach((pl, idx) => {
+        const isSel = pl.id === managingPlaylistId;
+        const row = document.createElement("div");
+        row.setAttribute("data-pl-row-idx", String(idx));
+        row.className = `px-2 py-1 rounded border flex items-center justify-between gap-1 text-[8.5px] font-bold cursor-pointer ${
+          isSel ? "bg-blue-600 text-white border-blue-700" : "bg-white text-zinc-900 border-zinc-300"
+        }`;
+        const label = document.createElement("span");
+        label.className = "truncate";
+        label.textContent = `${pl.name} (${(pl.trackIds || []).length})`;
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[7.5px] font-extrabold shrink-0";
+        openBtn.textContent = "Abrir";
+        openBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          state.ipodActivePlaylistId = pl.id;
+          state.ipodListIndex = 0;
+          saveUserSettings();
+          closeIpodManagePlaylistModal(false);
+          renderIpodPlaylistsBar();
+          renderIpodPlaylist();
+          playConfirm();
+        };
+
+        row.onclick = () => {
+          managingPlaylistId = pl.id;
+          state.ipodManageRowIndex = idx;
+          if (renameInp) renameInp.value = pl.name;
+          openIpodManagePlaylistModal();
+        };
+        row.appendChild(label);
+        row.appendChild(openBtn);
+        listEl.appendChild(row);
+      });
+      const selPl = customs.find(p => p.id === managingPlaylistId) || customs[0];
+      if (selPl && renameInp && document.activeElement !== renameInp) {
+        renameInp.value = selPl.name;
+      }
+      if (actionsEl) {
+        actionsEl.classList.remove("hidden");
+        actionsEl.classList.add("flex");
+      }
+      modal.classList.remove("hidden");
+      updateIpodManagePlaylistHighlight();
+      playBlip();
+    }
+
+    function closeIpodManagePlaylistModal(withSound = true) {
+      const modal = document.getElementById("ipod-manage-playlist-modal");
+      if (modal) modal.classList.add("hidden");
+      if (withSound) playBlip();
+    }
+
+    function saveRenamedIpodPlaylist() {
+      const pl = state.ipodPlaylists.find(p => p.id === managingPlaylistId && p.id !== "all");
+      const inp = document.getElementById("ipod-rename-list-input");
+      if (!pl || !inp) return;
+      const nextName = inp.value.trim().slice(0, 20);
+      if (!nextName) return;
+      pl.name = nextName;
+      saveIpodPlaylists();
+      renderIpodPlaylistsBar();
+      openIpodManagePlaylistModal();
+      showToast("PLAYLIST RENOMBRADA");
+    }
+
+    function deleteSelectedIpodPlaylist() {
+      if (!managingPlaylistId || managingPlaylistId === "all") return;
+      state.ipodPlaylists = state.ipodPlaylists.filter(p => p.id !== managingPlaylistId);
+      if (state.ipodActivePlaylistId === managingPlaylistId) {
+        state.ipodActivePlaylistId = "all";
+        state.ipodListIndex = 0;
+        saveUserSettings();
+      }
+      saveIpodPlaylists();
+      renderIpodPlaylistsBar();
+      renderIpodPlaylist();
+      if (getCustomPlaylists().length === 0) {
+        closeIpodManagePlaylistModal(false);
+      } else {
+        managingPlaylistId = getCustomPlaylists()[0].id;
+        state.ipodManageRowIndex = 0;
+        openIpodManagePlaylistModal();
+      }
+      playBlip();
+      showToast("PLAYLIST ELIMINADA");
+    }
+
+    function updateIpodSaveToPlaylistHighlight() {
+      const choicesEl = document.getElementById("ipod-save-pl-choices");
+      const cancelBtn = document.getElementById("ipod-save-pl-cancel-btn");
+      if (!choicesEl) return;
+      const btns = Array.from(choicesEl.querySelectorAll("button"));
+      const total = btns.length + 1;
+      if (total <= 0) return;
+      state.ipodSavePlIndex = ((state.ipodSavePlIndex % total) + total) % total;
+      btns.forEach((b, idx) => {
+        b.classList.toggle("ring-2", idx === state.ipodSavePlIndex);
+        b.classList.toggle("ring-amber-300", idx === state.ipodSavePlIndex);
+      });
+      if (cancelBtn) {
+        cancelBtn.classList.toggle("active", state.ipodSavePlIndex === btns.length);
+      }
+    }
+
+    function activateIpodSaveToPlaylistChoice() {
+      const choicesEl = document.getElementById("ipod-save-pl-choices");
+      const btns = choicesEl ? Array.from(choicesEl.querySelectorAll("button")) : [];
+      if (state.ipodSavePlIndex < btns.length) {
+        btns[state.ipodSavePlIndex].click();
+      } else {
+        closeIpodSaveToPlaylistModal();
+      }
+    }
+
+    function openIpodSaveToPlaylistModal(track) {
+      if (!track) return;
+      const customs = getCustomPlaylists();
+      if (customs.length === 0) {
+        openIpodPlaylistCreator();
+        return;
+      }
+      pendingTrackForPlaylistSave = track;
+      state.ipodSavePlIndex = 0;
+      const nameEl = document.getElementById("ipod-save-pl-song-name");
+      const choicesEl = document.getElementById("ipod-save-pl-choices");
+      const modal = document.getElementById("ipod-save-to-pl-modal");
+      if (!nameEl || !choicesEl || !modal) return;
+      nameEl.textContent = track.name;
+      choicesEl.innerHTML = "";
+      customs.forEach(pl => {
+        const alreadyIn = (pl.trackIds || []).includes(track.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `classic-ipod-modal-btn w-full py-1 px-2 rounded text-[8.5px] font-extrabold flex items-center justify-between ${alreadyIn ? "active" : ""}`;
+        const spanL = document.createElement("span");
+        spanL.className = "truncate";
+        spanL.textContent = pl.name;
+        const spanR = document.createElement("span");
+        spanR.textContent = alreadyIn ? "✓ En lista" : "+ Guardar";
+        btn.appendChild(spanL);
+        btn.appendChild(spanR);
+        btn.onclick = () => {
+          if (!pl.trackIds.includes(track.id)) {
+            pl.trackIds.push(track.id);
+            saveIpodPlaylists();
+            renderIpodPlaylistsBar();
+            renderIpodPlaylist();
+            playConfirm();
+            showToast(`GUARDADA EN ${pl.name.toUpperCase()}`);
+          } else {
+            showToast(`YA ESTÁ EN ${pl.name.toUpperCase()}`);
+          }
+          closeIpodSaveToPlaylistModal(false);
+        };
+        choicesEl.appendChild(btn);
+      });
+      modal.classList.remove("hidden");
+      updateIpodSaveToPlaylistHighlight();
+      playBlip();
+    }
+
+    function closeIpodSaveToPlaylistModal(withSound = true) {
+      pendingTrackForPlaylistSave = null;
+      const modal = document.getElementById("ipod-save-to-pl-modal");
+      if (modal) modal.classList.add("hidden");
+      if (withSound) playBlip();
+    }
+
+    function cancelPlayLongPress() {
+      if (playLongPressTimer) {
+        clearTimeout(playLongPressTimer);
+        playLongPressTimer = null;
+      }
+    }
+
+    function startPlayLongPressIfListSong() {
+      cancelPlayLongPress();
+      playLongPressFired = false;
+      if (state.ipodSubView !== "library") return;
+      const vis = getVisibleIpodTracks();
+      const targetTrack = vis[state.ipodListIndex] || null;
+      if (!targetTrack) return;
+
+      playLongPressTimer = setTimeout(() => {
+        playLongPressTimer = null;
+        playLongPressFired = true;
+        openIpodSaveToPlaylistModal(targetTrack);
+      }, 3000);
+    }
+
+    function ipodHandlePlayButtonClick() {
+      const now = Date.now();
+      if (now - lastPlayTapAt < 340) {
+        lastPlayTapAt = 0;
+        if (playSingleTapTimer) {
+          clearTimeout(playSingleTapTimer);
+          playSingleTapTimer = null;
+        }
+        cycleIpodCoverAndEffect();
+        return;
+      }
+      lastPlayTapAt = now;
+      if (playSingleTapTimer) clearTimeout(playSingleTapTimer);
+      playSingleTapTimer = setTimeout(() => {
+        playSingleTapTimer = null;
+        toggleIpodPlayPause();
+      }, 240);
+    }
+
+    function ipodPrevTrack() {
+      if (state.ipodTracks.length === 0) return;
+      if (state.ipodSubView === "player" && ipodAudioEl.src && ipodAudioEl.currentTime > 3) {
+        ipodAudioEl.currentTime = 0;
+        updateIpodPlayerUI();
+        playBlip();
+        showToast("REINICIADA");
+        return;
+      }
+      playIpodTrackAtIndex(state.ipodCurrentIndex - 1);
+      playBlip();
+    }
+
+    function ipodNextTrack() {
+      if (state.ipodTracks.length === 0) return;
+      playIpodTrackAtIndex(state.ipodCurrentIndex + 1);
+      playBlip();
+    }
+
+    function ipodMenuAction() {
+      if (isDeleteModalOpen()) {
+        cancelDeletePendingIpodTrack();
+        return;
+      }
+      if (isIpodCreateListModalOpen()) {
+        closeIpodPlaylistCreator();
+        return;
+      }
+      if (isIpodManagePlaylistModalOpen()) {
+        closeIpodManagePlaylistModal();
+        return;
+      }
+      if (isIpodSaveToPlaylistModalOpen()) {
+        closeIpodSaveToPlaylistModal();
+        return;
+      }
+      if (state.ipodSubView === "themes") {
+        setIpodSubView("settings");
+        playBlip();
+        return;
+      }
+      if (state.ipodSubView === "settings") {
+        setIpodSubView("menu");
+        playBlip();
+        return;
+      }
+      if (state.ipodSubView === "menu") {
+        if (state.ipodTracks.length > 0) {
+          setIpodSubView("library");
+          renderIpodPlaylist();
+        } else {
+          setIpodSubView("add");
+        }
+        playBlip();
+      } else {
+        setIpodSubView("menu");
+        playBlip();
+      }
+    }
+
+    function ipodSelectAction() {
+      if (isDeleteModalOpen()) {
+        activateDeleteModalChoice();
+        return;
+      }
+      if (isIpodCreateListModalOpen()) {
+        if (state.ipodCreateIndex === 0) confirmCreateIpodPlaylist();
+        else closeIpodPlaylistCreator();
+        return;
+      }
+      if (isIpodManagePlaylistModalOpen()) {
+        activateIpodManagePlaylistChoice();
+        return;
+      }
+      if (isIpodSaveToPlaylistModalOpen()) {
+        activateIpodSaveToPlaylistChoice();
+        return;
+      }
+      if (state.ipodSubView === "settings") {
+        activateSettingsRow(state.ipodSettingsIndex);
+        return;
+      }
+      if (state.ipodSubView === "themes") {
+        selectThemeRow(state.ipodThemesIndex);
+        return;
+      }
+      if (state.ipodSubView === "menu") {
+        selectIpodRootMenu(state.ipodMenuIndex);
+      } else if (state.ipodSubView === "add") {
+        if (state.ipodAddIndex === 1) openIpodPlaylistCreator();
+        else triggerIpodMusicPicker();
+      } else if (state.ipodSubView === "library") {
+        const vis = getVisibleIpodTracks();
+        const chosen = vis[state.ipodListIndex];
+        if (chosen) {
+          const realIdx = state.ipodTracks.findIndex(t => t.id === chosen.id);
+          const targetIdx = realIdx >= 0 ? realIdx : 0;
+          const isCurrentPlaying =
+            targetIdx === state.ipodCurrentIndex &&
+            Boolean(ipodAudioEl.src) &&
+            !ipodAudioEl.paused &&
+            state.ipodPlaying;
+          if (isCurrentPlaying) {
+            openActiveTrackInPlayerWithoutReset();
+          } else {
+            playIpodTrackAtIndex(targetIdx);
+          }
+        }
+      } else if (state.ipodSubView === "player") {
+        ipodHandlePlayButtonClick();
+      }
+    }
+
+    function formatSec(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const s = Math.floor(sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function updateIpodCoverUI() {
+      const frame = document.getElementById("ipod-cover-frame");
+      const img = document.getElementById("ipod-cover-img");
+      const fallback = document.getElementById("ipod-cover-fallback");
+      const bigBox = document.getElementById("ipod-big-cover-box");
+      const bigImg = document.getElementById("ipod-big-cover-img");
+      const bigFallback = document.getElementById("ipod-big-cover-fallback");
+      const tr = state.ipodTracks[state.ipodCurrentIndex];
+
+      IPOD_DEFAULT_COVERS.forEach(cls => frame.classList.remove(...cls.split(" ")));
+      const gradCls = IPOD_DEFAULT_COVERS[(state.ipodCurrentIndex + state.ipodFxMode) % IPOD_DEFAULT_COVERS.length];
+      frame.classList.add(...gradCls.split(" "));
+
+      const icons = ["🎧", "🎵", "📻", "💿", "⚡", "🎶"];
+      const emoji = icons[(state.ipodCurrentIndex + state.ipodFxMode) % icons.length];
+
+      if (tr && tr.coverUrl) {
+        img.src = tr.coverUrl;
+        img.classList.remove("hidden");
+        fallback.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        img.removeAttribute("src");
+        fallback.classList.remove("hidden");
+        fallback.textContent = emoji;
+      }
+
+      if (bigBox && bigImg && bigFallback) {
+        IPOD_DEFAULT_COVERS.forEach(cls => bigBox.classList.remove(...cls.split(" ")));
+        bigBox.classList.add(...gradCls.split(" "));
+        if (tr && tr.coverUrl) {
+          bigImg.src = tr.coverUrl;
+          bigImg.classList.remove("hidden");
+          bigFallback.classList.add("hidden");
+        } else {
+          bigImg.classList.add("hidden");
+          bigImg.removeAttribute("src");
+          bigFallback.classList.remove("hidden");
+          bigFallback.textContent = emoji;
+        }
+      }
+    }
+
+    function updateIpodPlayerUI() {
+      const titleEl = document.getElementById("ipod-track-title");
+      const statusEl = document.getElementById("ipod-track-status");
+      const timeEl = document.getElementById("ipod-time-label");
+      const volBadge = document.getElementById("ipod-vol-badge");
+      const fxLabel = document.getElementById("ipod-fx-label");
+      const fullCoverStage = document.getElementById("ipod-full-cover-stage");
+      const bars = document.querySelectorAll("#ipod-eq-bars .eq-bar");
+
+      const tr = state.ipodTracks[state.ipodCurrentIndex];
+      if (tr) {
+        titleEl.textContent = tr.name;
+        statusEl.textContent = state.ipodPlaying
+          ? `REPRODUCIENDO • ${state.ipodCurrentIndex + 1}/${state.ipodTracks.length}`
+          : `PAUSADO • ${state.ipodCurrentIndex + 1}/${state.ipodTracks.length}`;
+      } else {
+        titleEl.textContent = "Sin pistas";
+        statusEl.textContent = "AÑADE MÚSICA";
+      }
+
+      const isCoverMode = state.ipodFxMode === 5;
+      if (ipodWaveCanvas) ipodWaveCanvas.classList.toggle("hidden", isCoverMode);
+      if (fullCoverStage) fullCoverStage.classList.toggle("hidden", !isCoverMode);
+
+      if (volBadge) volBadge.textContent = `VOL ${Math.round(state.ipodVolume * 100)}%`;
+      if (fxLabel) fxLabel.textContent = `${IPOD_FX_NAMES[state.ipodFxMode % IPOD_FX_NAMES.length]} • ◀SWIPE▶`;
+      timeEl.textContent = `${formatSec(ipodAudioEl.currentTime)} / ${formatSec(ipodAudioEl.duration)}`;
+      updateIpodCoverUI();
+
+      bars.forEach(b => {
+        b.style.animationPlayState = state.ipodPlaying ? "running" : "paused";
+        if (!state.ipodPlaying) b.style.transform = "scaleY(0.2)";
+      });
+    }
+
+    ipodAudioEl.addEventListener("timeupdate", updateIpodPlayerUI);
+    ipodAudioEl.addEventListener("pause", () => {
+      if (state.ipodPlaying) {
+        state.ipodPlaying = false;
+        updateIpodPlayerUI();
+      }
+    });
+    ipodAudioEl.addEventListener("ended", () => {
+      if (state.ipodTracks.length > 0) {
+        playIpodTrackAtIndex(state.ipodCurrentIndex + 1);
+      } else {
+        state.ipodPlaying = false;
+        updateIpodPlayerUI();
+      }
+    });
+
+    function renderIpodPlaylist() {
+      const container = document.getElementById("ipod-playlist-list");
+      container.innerHTML = "";
+      if (state.ipodTracks.length === 0) {
+        setIpodSubView("add");
+        return;
+      }
+
+      const visibleList = getVisibleIpodTracks();
+      if (visibleList.length === 0) {
+        const activePl = getActiveIpodPlaylistObj();
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-2 border border-dashed border-zinc-400 rounded">
+            <div class="text-[9.5px] font-bold text-zinc-700 mb-1">Lista "${escapeHtml(activePl ? activePl.name : "")}" vacía</div>
+            <button type="button" onclick="state.ipodActivePlaylistId='all';state.ipodListIndex=0;renderIpodPlaylistsBar();renderIpodPlaylist();"
+              class="px-2 py-0.5 rounded bg-blue-600 text-[8.5px] font-bold text-white">Ver todas</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.ipodListIndex >= visibleList.length) state.ipodListIndex = 0;
+
+      let activeRow = null;
+      const customPlaylists = state.ipodPlaylists.filter(p => p.id !== "all");
+
+      visibleList.forEach((tr, idx) => {
+        const realIdx = state.ipodTracks.findIndex(t => t.id === tr.id);
+        const sel = idx === state.ipodListIndex;
+        const isCurrentTrack = realIdx === state.ipodCurrentIndex && Boolean(ipodAudioEl.src);
+        const playingThis = isCurrentTrack && state.ipodPlaying && !ipodAudioEl.paused;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = `relative overflow-hidden rounded shrink-0 ${
+          sel ? "classic-ipod-active-row" : (playingThis ? "classic-ipod-playing-row text-blue-950 border-b border-blue-200" : "bg-white text-zinc-900 border-b border-zinc-200")
+        }`;
+
+        const card = document.createElement("div");
+        card.className = `relative z-10 px-2 py-1 flex items-center justify-between gap-1 ${
+          sel ? "classic-ipod-active-row" : (playingThis ? "classic-ipod-playing-row text-blue-950" : "bg-white text-zinc-900")
+        }`;
+
+        const firstCustom = customPlaylists[0];
+        const inFirstCustom = firstCustom ? firstCustom.trackIds.includes(tr.id) : false;
+        const statusBadge = playingThis
+          ? `<span class="px-1 py-0.2 rounded text-[7px] font-extrabold ${sel ? "bg-white text-blue-700" : "bg-blue-600 text-white"}">SONANDO</span>`
+          : (isCurrentTrack ? `<span class="px-1 py-0.2 rounded text-[7px] font-bold ${sel ? "bg-white/25 text-white" : "bg-zinc-200 text-zinc-700"}">PAUSA</span>` : "");
+
+        card.innerHTML = `
+          <div class="truncate min-w-0 flex items-center gap-1.5">
+            ${tr.coverUrl ? `<img src="${escapeHtml(tr.coverUrl)}" class="w-4 h-4 rounded-sm object-cover shrink-0 ${playingThis ? "ring-1 ring-blue-500" : ""}" />` : `<span class="text-[9px] ${playingThis ? "text-blue-600 font-black" : ""}">♪</span>`}
+            <span class="text-[8.5px] font-extrabold opacity-85">${playingThis ? "▶" : `${idx + 1}.`}</span>
+            <span class="text-[9.5px] ${playingThis ? "font-extrabold" : "font-bold"} truncate">${escapeHtml(tr.name)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${statusBadge}
+            ${firstCustom ? `<button type="button" class="ipod-add-pl-btn px-1 py-0.2 rounded ${inFirstCustom ? "bg-emerald-600 text-white" : (sel ? "bg-white/20 text-white" : "bg-zinc-200 text-zinc-800")} text-[7.5px] font-extrabold" title="Agregar/quitar de ${escapeHtml(firstCustom.name)}">${inFirstCustom ? "✓Lista" : "+Lista"}</button>` : ""}
+            <span class="text-[9px] font-black opacity-75">›</span>
+          </div>
+        `;
+
+        const addPlBtn = card.querySelector(".ipod-add-pl-btn");
+        if (addPlBtn && firstCustom) {
+          addPlBtn.addEventListener("touchstart", (ev) => ev.stopPropagation(), { passive: true });
+          addPlBtn.addEventListener("mousedown", (ev) => ev.stopPropagation());
+          addPlBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            state.ipodListIndex = idx;
+            toggleTrackInCustomPlaylist(tr.id, firstCustom.id);
+          };
+        }
+
+        let startX = 0;
+        let startY = 0;
+        let movedGesture = false;
+        let pointerActive = false;
+
+        const onPointerDown = (e) => {
+          if (e.target && e.target.closest(".ipod-add-pl-btn")) return;
+          const pt = e.touches ? e.touches[0] : e;
+          pointerActive = true;
+          movedGesture = false;
+          startX = pt.clientX;
+          startY = pt.clientY;
+        };
+
+        const onPointerMove = (e) => {
+          if (!pointerActive) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const rawDx = pt.clientX - startX;
+          const rawDy = pt.clientY - startY;
+          if (Math.abs(rawDx) > 8 || Math.abs(rawDy) > 8) movedGesture = true;
+        };
+
+        const onPointerUp = () => {
+          if (!pointerActive) return;
+          pointerActive = false;
+          if (!movedGesture) {
+            state.ipodListIndex = idx;
+            const targetIdx = realIdx >= 0 ? realIdx : 0;
+            const isAlreadyPlaying =
+              targetIdx === state.ipodCurrentIndex &&
+              Boolean(ipodAudioEl.src) &&
+              !ipodAudioEl.paused &&
+              state.ipodPlaying;
+            if (isAlreadyPlaying) {
+              openActiveTrackInPlayerWithoutReset();
+            } else {
+              playIpodTrackAtIndex(targetIdx);
+            }
+          }
+        };
+
+        const onPointerCancel = () => {
+          pointerActive = false;
+          movedGesture = true;
+        };
+
+        card.addEventListener("touchstart", onPointerDown, { passive: true });
+        card.addEventListener("touchmove", onPointerMove, { passive: true });
+        card.addEventListener("touchend", onPointerUp);
+        card.addEventListener("touchcancel", onPointerCancel);
+        card.addEventListener("mousedown", onPointerDown);
+        card.addEventListener("mousemove", onPointerMove);
+        card.addEventListener("mouseup", onPointerUp);
+        card.addEventListener("mouseleave", onPointerCancel);
+
+        wrapper.appendChild(card);
+        container.appendChild(wrapper);
+        if (sel) activeRow = wrapper;
+      });
+
+      centerElementInScrollContainer(container, activeRow);
+    }
+
+    (function setupIpodVisualizerSwipe() {
+      const stage = document.getElementById("ipod-vis-stage");
+      if (!stage) return;
+      let startX = 0;
+      let tracking = false;
+
+      const onDown = (e) => {
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        tracking = true;
+      };
+      const onUp = (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const pt = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : e;
+        const dx = pt.clientX - startX;
+        if (Math.abs(dx) >= 24) {
+          cycleIpodVisualMode(dx < 0 ? 1 : -1);
+        }
+      };
+
+      stage.addEventListener("touchstart", onDown, { passive: true });
+      stage.addEventListener("touchend", onUp, { passive: true });
+      stage.addEventListener("mousedown", onDown);
+      stage.addEventListener("mouseup", onUp);
+    })();
+
+    function startIpodWaveVisualizer() {
+      if (ipodVisRaf) cancelAnimationFrame(ipodVisRaf);
+      let phase = 0;
+      const draw = (now) => {
+        if (state.ipodFxMode === 5) {
+          ipodVisRaf = requestAnimationFrame(draw);
+          return;
+        }
+        const m = updateCachedCanvasSize(ipodWaveCanvas, canvasMetrics.ipod, 120, 28);
+        const cw = m.w;
+        const ch = m.h;
+        const dpr = m.dpr;
+
+        const speed = state.ipodPlaying ? 0.16 : 0.025;
+        const amp = state.ipodPlaying ? ch * 0.38 : ch * 0.08;
+        phase += speed;
+
+        ipodWaveCtx.clearRect(0, 0, cw, ch);
+
+        if (state.ipodFxMode === 0) {
+          ipodWaveCtx.strokeStyle = "rgba(56, 189, 248, 0.2)";
+          ipodWaveCtx.lineWidth = 1 * dpr;
+          ipodWaveCtx.beginPath();
+          ipodWaveCtx.moveTo(0, ch / 2);
+          ipodWaveCtx.lineTo(cw, ch / 2);
+          ipodWaveCtx.stroke();
+
+          ipodWaveCtx.strokeStyle = "#38bdf8";
+          ipodWaveCtx.lineWidth = 2 * dpr;
+          ipodWaveCtx.beginPath();
+          const stepX = Math.max(3, Math.floor(3 * dpr));
+          for (let x = 0; x <= cw; x += stepX) {
+            const nx = x / dpr;
+            const pulse = Math.sin(nx * 0.055 + phase) * Math.cos(nx * 0.02 - phase * 0.7);
+            const y = ch / 2 + pulse * amp;
+            if (x === 0) ipodWaveCtx.moveTo(x, y);
+            else ipodWaveCtx.lineTo(x, y);
+          }
+          ipodWaveCtx.stroke();
+
+          ipodWaveCtx.strokeStyle = "rgba(147, 197, 253, 0.75)";
+          ipodWaveCtx.lineWidth = 1.2 * dpr;
+          ipodWaveCtx.beginPath();
+          const stepX2 = Math.max(4, Math.floor(4 * dpr));
+          for (let x = 0; x <= cw; x += stepX2) {
+            const nx = x / dpr;
+            const pulse2 = Math.sin(nx * 0.09 - phase * 1.3 + (now || 0) * 0.002);
+            const y = ch / 2 + pulse2 * (amp * 0.58);
+            if (x === 0) ipodWaveCtx.moveTo(x, y);
+            else ipodWaveCtx.lineTo(x, y);
+          }
+          ipodWaveCtx.stroke();
+        } else if (state.ipodFxMode === 1) {
+          const cols = 22;
+          const gap = 2 * dpr;
+          const barW = Math.max(2 * dpr, (cw - cols * gap) / cols);
+          for (let i = 0; i < cols; i++) {
+            const norm = Math.abs(Math.sin(i * 0.42 + phase * 1.4));
+            const bh = state.ipodPlaying ? Math.max(3 * dpr, norm * (ch * 0.44)) : 3 * dpr;
+            const bx = i * (barW + gap);
+            ipodWaveCtx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#60a5fa";
+            ipodWaveCtx.fillRect(bx, ch / 2 - bh, barW, bh * 2);
+          }
+        } else if (state.ipodFxMode === 2) {
+          const cx = cw / 2;
+          const cy = ch / 2;
+          const maxR = Math.min(cx, cy) - 2 * dpr;
+          const rings = 4;
+          for (let r = 1; r <= rings; r++) {
+            const beat = state.ipodPlaying ? Math.abs(Math.sin(phase * 1.5 + r * 0.7)) : 0.2;
+            const rad = Math.max(2 * dpr, (r / rings) * maxR * (0.45 + beat * 0.55));
+            ipodWaveCtx.strokeStyle = r % 2 === 0 ? "#38bdf8" : "#93c5fd";
+            ipodWaveCtx.lineWidth = 1.6 * dpr;
+            ipodWaveCtx.beginPath();
+            ipodWaveCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ipodWaveCtx.stroke();
+          }
+        } else if (state.ipodFxMode === 3) {
+          const cols = 16;
+          const gap = 3 * dpr;
+          const barW = Math.max(3 * dpr, (cw - cols * gap) / cols);
+          for (let i = 0; i < cols; i++) {
+            const v = state.ipodPlaying ? Math.abs(Math.sin(i * 0.65 + phase * 1.7)) : 0.15;
+            const bh = Math.max(3 * dpr, v * (ch - 4 * dpr));
+            const bx = i * (barW + gap);
+            const by = ch - bh - 1 * dpr;
+            ipodWaveCtx.fillStyle = v > 0.72 ? "#60a5fa" : v > 0.42 ? "#38bdf8" : "#34d399";
+            ipodWaveCtx.fillRect(bx, by, barW, bh);
+          }
+        } else {
+          const pts = 28;
+          ipodWaveCtx.strokeStyle = "#38bdf8";
+          ipodWaveCtx.lineWidth = 1.8 * dpr;
+          ipodWaveCtx.beginPath();
+          for (let i = 0; i <= pts; i++) {
+            const t = i / pts;
+            const x = t * cw;
+            const wave = Math.sin(t * Math.PI * 4 + phase * 1.3) * (state.ipodPlaying ? ch * 0.25 : ch * 0.05);
+            const y = ch * 0.65 + wave - t * ch * 0.25;
+            if (i === 0) ipodWaveCtx.moveTo(x, y);
+            else ipodWaveCtx.lineTo(x, y);
+          }
+          ipodWaveCtx.stroke();
+        }
+
+        ipodVisRaf = requestAnimationFrame(draw);
+      };
+      ipodVisRaf = requestAnimationFrame(draw);
+    }
+
+    /* ==================== RUEDA CIRCULAR CLICK WHEEL (SIN CLIC ACCIDENTAL AL GIRAR) ==================== */
+    (function setupIpodWheelGestures() {
+      const wheel = document.getElementById("ipod-wheel");
+      const menuBtn = document.getElementById("ipod-wheel-menu-btn");
+      const playBtn = document.getElementById("ipod-wheel-play-btn");
+      const nextBtn = document.getElementById("ipod-wheel-next-btn");
+      const prevBtn = document.getElementById("ipod-wheel-prev-btn");
+      if (!wheel) return;
+
+      let activePointerId = null;
+      let startedOnButtonId = null; // "menu" | "play" | "next" | "prev" | null
+      let didRotateDrag = false;
+      let startClientX = 0;
+      let startClientY = 0;
+      let wheelStartVolume = null;
+      let lastAngle = null;
+      let lastMoveTime = 0;
+      let accumStepAngle = 0;
+      let accumFromStart = 0;
+      let lastVolumeStepIndex = 0;
+      let lastStepTime = 0;
+
+      const getAngleFromPoint = (clientX, clientY) => {
+        const r = wheel.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        return Math.atan2(clientY - cy, clientX - cx);
+      };
+
+      const detectEdgeButton = (target) => {
+        if (!target || !target.closest) return null;
+        if (target.closest("#ipod-wheel-menu-btn")) return "menu";
+        if (target.closest("#ipod-wheel-play-btn")) return "play";
+        if (target.closest("#ipod-wheel-next-btn")) return "next";
+        if (target.closest("#ipod-wheel-prev-btn")) return "prev";
+        return null;
+      };
+
+      const cancelAllWheelLongPresses = () => {
+        cancelMenuLongPress();
+        cancelPlayLongPress();
+      };
+
+      const applyMenuOrListSteps = (dir, steps) => {
+        if (steps <= 0) return;
+        playWheelTick(true);
+
+        if (isDeleteModalOpen()) {
+          state.deleteModalChoiceIndex = (state.deleteModalChoiceIndex + dir * steps + 20) % 2;
+          updateDeleteModalHighlight();
+          return;
+        }
+
+        if (isIpodCreateListModalOpen()) {
+          state.ipodCreateIndex = (state.ipodCreateIndex + dir * steps + 20) % 2;
+          updateIpodCreateListHighlight();
+          return;
+        }
+
+        if (isIpodManagePlaylistModalOpen()) {
+          const navLen = Math.max(1, getManagePlaylistNavItems().length);
+          state.ipodManageRowIndex = (state.ipodManageRowIndex + dir * steps + navLen * 10) % navLen;
+          updateIpodManagePlaylistHighlight();
+          return;
+        }
+
+        if (isIpodSaveToPlaylistModalOpen()) {
+          const choicesEl = document.getElementById("ipod-save-pl-choices");
+          const total = (choicesEl ? choicesEl.querySelectorAll("button").length : 0) + 1;
+          state.ipodSavePlIndex = (state.ipodSavePlIndex + dir * steps + total * 10) % total;
+          updateIpodSaveToPlaylistHighlight();
+          return;
+        }
+
+        if (state.ipodSubView === "settings") {
+          state.ipodSettingsIndex = (state.ipodSettingsIndex + dir * steps + 30) % 3;
+          updateSettingsListUI();
+          return;
+        }
+
+        if (state.ipodSubView === "themes") {
+          state.ipodThemesIndex = (state.ipodThemesIndex + dir * steps + 30) % 3;
+          updateThemesListUI();
+          return;
+        }
+
+        if (state.ipodSubView === "menu") {
+          const total = IPOD_ROOT_MENU_META.length;
+          state.ipodMenuIndex = (state.ipodMenuIndex + dir * steps + total * 10) % total;
+          updateIpodRootMenuUI();
+        } else if (state.ipodSubView === "add") {
+          state.ipodAddIndex = (state.ipodAddIndex + dir * steps + 20) % 2;
+          updateIpodAddViewHighlight();
+        } else if (state.ipodSubView === "library") {
+          const vis = getVisibleIpodTracks();
+          if (vis.length > 0) {
+            state.ipodListIndex = (state.ipodListIndex + dir * steps + vis.length * 10) % vis.length;
+            renderIpodPlaylist();
+          }
+        }
+      };
+
+      wheel.addEventListener("pointerdown", (e) => {
+        // El botón central OK se maneja aparte y no gira la rueda
+        if (e.target && e.target.closest("#ipod-wheel-ok-btn")) return;
+
+        ensureAudio();
+        activePointerId = e.pointerId;
+        try { wheel.setPointerCapture(e.pointerId); } catch (_) {}
+
+        startedOnButtonId = detectEdgeButton(e.target);
+        didRotateDrag = false;
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+
+        const ang = getAngleFromPoint(e.clientX, e.clientY);
+        wheelStartVolume = state.ipodVolume;
+        lastAngle = ang;
+        lastMoveTime = performance.now();
+        lastStepTime = 0;
+        accumStepAngle = 0;
+        accumFromStart = 0;
+        lastVolumeStepIndex = 0;
+
+        if (startedOnButtonId === "menu") {
+          startMenuLongPressIfSong();
+        } else if (startedOnButtonId === "play") {
+          startPlayLongPressIfListSong();
+        }
+      });
+
+      wheel.addEventListener("pointermove", (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+
+        const now = performance.now();
+        const distFromStart = Math.hypot(e.clientX - startClientX, e.clientY - startClientY);
+        if (!didRotateDrag && distFromStart >= 9) {
+          didRotateDrag = true;
+          cancelAllWheelLongPresses();
+        }
+
+        const ang = getAngleFromPoint(e.clientX, e.clientY);
+        if (lastAngle === null) {
+          lastAngle = ang;
+          lastMoveTime = now;
+          return;
+        }
+
+        let diff = ang - lastAngle;
+        if (diff > Math.PI) diff -= Math.PI * 2;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+
+        const dtSec = Math.max(0.008, (now - lastMoveTime) / 1000);
+        const angularSpeed = Math.abs(diff) / dtSec;
+
+        lastAngle = ang;
+        lastMoveTime = now;
+
+        if (!didRotateDrag) return;
+
+        accumFromStart += diff;
+        accumStepAngle += diff;
+
+        if (state.ipodSubView === "player" && !isDeleteModalOpen() && !isIpodCreateListModalOpen() && !isIpodManagePlaylistModalOpen() && !isIpodSaveToPlaylistModalOpen()) {
+          // 360° (2*pi) = 100% de volumen desde el punto donde se apoyó el dedo
+          const baseVol = typeof wheelStartVolume === "number" ? wheelStartVolume : state.ipodVolume;
+          const nextVolume = Math.max(0, Math.min(1, baseVol + (accumFromStart / FULL_TURN_RAD)));
+
+          if (Math.abs(nextVolume - state.ipodVolume) >= 0.002) {
+            setIpodVolume(nextVolume);
+            updateIpodPlayerUI();
+          }
+
+          const currentStepIndex = Math.trunc(accumFromStart / VOLUME_STEP_RAD);
+          if (currentStepIndex !== lastVolumeStepIndex) {
+            lastVolumeStepIndex = currentStepIndex;
+            playWheelTick(true);
+          }
+          return;
+        }
+
+        const baseStepAngle = 0.14;
+        if (Math.abs(accumStepAngle) >= baseStepAngle) {
+          const dir = accumStepAngle > 0 ? 1 : -1;
+          const rawSteps = Math.floor(Math.abs(accumStepAngle) / baseStepAngle);
+          const velocityMult = angularSpeed > 14 ? 3 : (angularSpeed > 7.5 ? 2 : 1);
+          const steps = Math.min(6, Math.max(1, rawSteps * velocityMult));
+          accumStepAngle -= dir * rawSteps * baseStepAngle;
+          if (now - lastStepTime >= 16) {
+            lastStepTime = now;
+            applyMenuOrListSteps(dir, steps);
+          }
+        }
+      });
+
+      const finishWheelGesture = (e, cancelled = false) => {
+        if (activePointerId === null || (e && e.pointerId !== activePointerId)) return;
+        try { wheel.releasePointerCapture(activePointerId); } catch (_) {}
+
+        const wasMenuLong = menuLongPressFired;
+        const wasPlayLong = playLongPressFired;
+        cancelAllWheelLongPresses();
+        menuLongPressFired = false;
+        playLongPressFired = false;
+
+        const btnId = startedOnButtonId;
+        const dragged = didRotateDrag;
+
+        activePointerId = null;
+        startedOnButtonId = null;
+        didRotateDrag = false;
+        wheelStartVolume = null;
+        lastAngle = null;
+        accumStepAngle = 0;
+        accumFromStart = 0;
+        lastVolumeStepIndex = 0;
+
+        // Si hubo giro/arrastre en la rueda (por ejemplo al subir/bajar volumen), NO se dispara el botón inicial
+        if (cancelled || dragged || wasMenuLong || wasPlayLong) return;
+
+        if (btnId === "menu") {
+          ipodMenuAction();
+        } else if (btnId === "play") {
+          ipodHandlePlayButtonClick();
+        } else if (btnId === "next") {
+          ipodNextTrack();
+        } else if (btnId === "prev") {
+          ipodPrevTrack();
+        }
+      };
+
+      wheel.addEventListener("pointerup", (e) => finishWheelGesture(e, false));
+      wheel.addEventListener("pointercancel", (e) => finishWheelGesture(e, true));
+
+      // Bloquear clics sintéticos duplicados en botones del borde de la rueda
+      [menuBtn, playBtn, nextBtn, prevBtn].forEach((b) => {
+        if (!b) return;
+        b.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+        });
+      });
+    })();
+
+    /* ==================== ATAJOS DE TECLADO EN PC ==================== */
+    window.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+      if (e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        if (state.ipodSubView === "settings") {
+          state.ipodSettingsIndex = (state.ipodSettingsIndex - 1 + 3) % 3;
+          updateSettingsListUI();
+          playBlip();
+        } else if (state.ipodSubView === "themes") {
+          state.ipodThemesIndex = (state.ipodThemesIndex - 1 + 3) % 3;
+          updateThemesListUI();
+          playBlip();
+        } else if (state.ipodSubView === "menu") {
+          state.ipodMenuIndex = (state.ipodMenuIndex - 1 + IPOD_ROOT_MENU_META.length) % IPOD_ROOT_MENU_META.length;
+          updateIpodRootMenuUI();
+          playBlip();
+        } else if (state.ipodSubView === "library") {
+          const vis = getVisibleIpodTracks();
+          if (vis.length > 0) {
+            state.ipodListIndex = (state.ipodListIndex - 1 + vis.length) % vis.length;
+            renderIpodPlaylist();
+            playBlip();
+          }
+        } else if (state.ipodSubView === "player") {
+          adjustIpodVolumeByDelta(0.05);
+          playWheelTick(true);
+        }
+      } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+        e.preventDefault();
+        if (state.ipodSubView === "settings") {
+          state.ipodSettingsIndex = (state.ipodSettingsIndex + 1) % 3;
+          updateSettingsListUI();
+          playBlip();
+        } else if (state.ipodSubView === "themes") {
+          state.ipodThemesIndex = (state.ipodThemesIndex + 1) % 3;
+          updateThemesListUI();
+          playBlip();
+        } else if (state.ipodSubView === "menu") {
+          state.ipodMenuIndex = (state.ipodMenuIndex + 1) % IPOD_ROOT_MENU_META.length;
+          updateIpodRootMenuUI();
+          playBlip();
+        } else if (state.ipodSubView === "library") {
+          const vis = getVisibleIpodTracks();
+          if (vis.length > 0) {
+            state.ipodListIndex = (state.ipodListIndex + 1) % vis.length;
+            renderIpodPlaylist();
+            playBlip();
+          }
+        } else if (state.ipodSubView === "player") {
+          adjustIpodVolumeByDelta(-0.05);
+          playWheelTick(true);
+        }
+      } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+        e.preventDefault();
+        ipodPrevTrack();
+      } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+        e.preventDefault();
+        ipodNextTrack();
+      } else if (e.code === "Enter") {
+        e.preventDefault();
+        ipodSelectAction();
+      } else if (e.code === "Space") {
+        e.preventDefault();
+        toggleIpodPlayPause();
+      } else if (e.code === "Escape" || e.code === "Backspace") {
+        e.preventDefault();
+        ipodMenuAction();
+      }
+    });
+
+    /* ==================== INICIALIZACIÓN DIRECTA ==================== */
+    (async function initPod() {
+      setupPwaSupport();
+      setupRealBatteryMonitor();
+      loadUserSettings();
+      loadIpodPlaylists();
+      state.ipodTracks = await loadTracksFromStore();
+      setIpodSubView("menu");
+      updateIpodPlayerUI();
+      startIpodWaveVisualizer();
+    })();
+  </script>
+</body>
+</html>
